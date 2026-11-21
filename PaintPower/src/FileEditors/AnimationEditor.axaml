@@ -68,7 +68,7 @@
         <GridSplitter Grid.Row="1"
                       Grid.Column="1"
                       ResizeDirection="Columns"
-                      Background="#505050"
+                      Background="{DynamicResource SplitterColor}"
                       Width="4"/>
 
                       <!--<Button Content="Import SVG" Click="OnImportSvgClicked" Margin="0,8,0,0"/>-->

@@ -57,7 +57,7 @@
 	<Color x:Key="LeftPanelBackgroundColor">#252525</Color>
 
 	<!-- Splitter -->
-	<Color x:Key="SplitterColorValue">#505050</Color>
+	<Color x:Key="SplitterColorValue">#0a7e9a</Color>
 
 	<!-- ========================================================= -->
 	<!-- BRUSHES -->

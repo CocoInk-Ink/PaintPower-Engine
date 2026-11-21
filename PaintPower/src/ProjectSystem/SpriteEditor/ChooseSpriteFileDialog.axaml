@@ -3,7 +3,7 @@
         <!-- LEFT: Folder tree -->
         <TreeView x:Name="FolderTree" Grid.Column="0" Background="#202020" Foreground="White" BorderBrush="#505050" BorderThickness="1" />
         <!-- SPLITTER -->
-        <GridSplitter Grid.Column="1" Width="5" Background="#505050" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+        <GridSplitter Grid.Column="1" Width="5" Background="{DynamicResource SplitterColor}" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
         <!-- CENTER: File list + preview -->
         <Grid Grid.Column="2" RowDefinitions="*,200">
             <!-- FILE LIST WITH THUMBNAILS -->

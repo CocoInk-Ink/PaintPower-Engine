@@ -41,7 +41,7 @@
 				<GridSplitter
 					x:Name="SyntaxSplitter"
 					Grid.Column="1"
-					Background="#505050"
+					Background="{DynamicResource SplitterColor}"
 					ResizeDirection="Columns"
 					ResizeBehavior="PreviousAndNext" />
 

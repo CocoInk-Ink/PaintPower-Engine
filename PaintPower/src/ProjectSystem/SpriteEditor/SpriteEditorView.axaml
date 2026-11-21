@@ -50,7 +50,7 @@
 				<GridSplitter
 					Grid.Column="1"
 					Width="5"
-					Background="#505050"
+					Background="{DynamicResource SplitterColor}"
 					ResizeBehavior="PreviousAndNext"
 					ResizeDirection="Columns" />
 
@@ -71,7 +71,7 @@
 				<GridSplitter
 					Grid.Column="1"
 					Width="5"
-					Background="#505050"
+					Background="{DynamicResource SplitterColor}"
 					ResizeBehavior="PreviousAndNext"
 					ResizeDirection="Columns" />
 				<Grid Grid.Column="2" ColumnDefinitions="260,5,*">
@@ -83,7 +83,7 @@
 					<GridSplitter
 						Grid.Column="1"
 						Width="5"
-						Background="#505050"
+						Background="{DynamicResource SplitterColor}"
 						ResizeBehavior="PreviousAndNext"
 						ResizeDirection="Columns" />
 
