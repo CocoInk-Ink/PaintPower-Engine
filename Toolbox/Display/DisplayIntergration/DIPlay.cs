@@ -1,145 +1,261 @@
 using System;
 using System.Collections.Generic;
-using Avalonia;
+using System.Drawing;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Toolbox.Display.Sprites;
 using Toolbox.Graphics;
-using Point = Toolbox.Point;
+using Toolbox.Logging;
 
 namespace Toolbox.Display.DisplayIntegration;
 
 // DIPlay or Diplay. You know, like Dip-lay, like "Display" with out the 's'. (Inspired by a typo while learning CSS)
 public class DIPlay
 {
-    public GfxPane gfxPane;
+	private readonly static List<PenPoint> penPath = new(); // For a pen tool, not like in a paint editor, but like in Scratch.
 
-    public Point StageSize;
+	public void AddPenPoint(PenPoint p)
+	{
+		penPath.Add(p);
+	}
 
-    public List<DIItem> items = new();
+	public void RemoveLastPenPoint()
+	{
+		penPath.RemoveAt(penPath.Count - 1);
+	}
 
-    private readonly UserControl _stage;
+	public void ClearPen()
+	{
+		penPath.Clear();
+	}
 
-    private int _t = 0;
+	public GfxPane gfxPane;
 
-    public DIPlay(int width, int height, UserControl stage, double stageWidth, double stageHeight)
-    {
-        _stage = stage;
-        gfxPane = new GfxPane(width, height);
-        StageSize = new Point(stageWidth, stageHeight);
-    }
+	public Point StageSize;
 
-    public void Tick(Action<Bitmap> onFrame)
-    {
-        var pane = gfxPane;
+	public List<DIItem> items = new();
 
-        List<DrawCommand> batch = new();
+	private List<DrawCommand> batch = new();
 
-        foreach (DIItem item in items)
-        {
-            if (!item.IsVisible)
-                continue;
+	private int _t = 0;
 
-            double ix = item.x + StageSize.x / 2;
-            double iy = item.y + StageSize.y / 2;
+	public DIPlay(int width, int height, int stageWidth, int stageHeight)
+	{
+		gfxPane = new GfxPane(width, height);
+		StageSize = new Point(stageWidth, stageHeight);
+	}
 
-            // Snapshot-based sprites
-            if (item is Sprite sprite)
-            {
-                if (sprite.HasPlayingVideo)
-                    sprite.SnapshotDirty = true;
+	public void Tick(Action<Bitmap> onFrame)
+	{
+		batch.Clear();
 
-                if (sprite.SnapshotDirty)
-                    sprite.RenderSnapshot();
+		var pane = gfxPane;
 
-                var g = sprite.SnapshotGraphic;
-                if (g == null)
-                    continue;
+		/**/
+		foreach (DIItem item in items)
+		{
+			if (!item.IsVisible)
+				continue;
 
-                if (IsCulled(g, (double)ix, (double)iy, sprite.ScaleX, sprite.ScaleY))
-                    continue;
+			double ix = item.x + StageSize.X / 2;
+			double iy = item.y + StageSize.Y / 2;
 
-                double drawX = ix - (g.Width * sprite.ScaleX) / 2.0;
-                double drawY = iy - (g.Height * sprite.ScaleY) / 2.0;
 
-                batch.Add(new DrawCommand(
-                    g,
-                    drawX,
-                    drawY,
-                    sprite.Rotation,
-                    sprite.ScaleX,
-                    sprite.ScaleY,
-                    sprite.Z
-                ));
+			// Snapshot-based sprites
+			if (item is Sprite sprite)
+			{
+				if (sprite.HasPlayingVideo)
+					sprite.SnapshotDirty = true;
 
-                continue;
-            }
+				if (sprite.SnapshotDirty)
+					sprite.RenderSnapshot();
 
-            // Other DIItems that return a Graphic directly
-            var graphic = item.DrawAs() as Graphic;
-            if (graphic != null)
-            {
-                if (IsCulled(graphic, ix, iy, item.ScaleX, item.ScaleY))
-                    continue;
+				var g = sprite.SnapshotGraphic;
+				if (g == null)
+					continue;
 
-                double drawX = ix - (graphic.Width * item.ScaleX) / 2.0;
-                double drawY = iy - (graphic.Height * item.ScaleY) / 2.0;
+				if (IsCulled(
+					g,
+					ix,
+					iy,
+					sprite.ScaleX,
+					sprite.ScaleY,
+					sprite.Rotation))
+				{
+					continue;
+				}
 
-                batch.Add(new DrawCommand(
-                    graphic,
-                    drawX,
-                    drawY,
-                    item.Rotation,
-                    item.ScaleX,
-                    item.ScaleY,
-                    item.Z
-                ));
-            }
-        }
+				double drawX = ix - (g.Width * sprite.ScaleX) / 2.0;
+				double drawY = iy - (g.Height * sprite.ScaleY) / 2.0;
 
-        batch.Sort((a, b) => a.Z.CompareTo(b.Z));
+				batch.Add(new DrawCommand(
+					g,
+					drawX,
+					drawY,
+					sprite.Rotation,
+					sprite.ScaleX,
+					sprite.ScaleY,
+					sprite.Z
+				));
 
-        pane.Renderer.Clear(0xFFFFFFFF); // White
-        pane.Renderer.DrawBatch(batch);
+				continue;
+			}
 
-        var bitmap = pane.Present();
+			// Other DIItems that return a Graphic directly
+			var graphic = item.DrawAs() as Graphic;
+			if (graphic != null)
+			{
+				if (IsCulled(
+						graphic,
+						ix,
+						iy,
+						item.ScaleX,
+						item.ScaleY,
+						item.Rotation))
+				{
+					continue;
+				}
 
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            onFrame(bitmap);
-        });
+				double drawX = ix - (graphic.Width * item.ScaleX) / 2.0;
+				double drawY = iy - (graphic.Height * item.ScaleY) / 2.0;
 
-        _t++;
-    }
+				batch.Add(new DrawCommand(
+					graphic,
+					drawX,
+					drawY,
+					item.Rotation,
+					item.ScaleX,
+					item.ScaleY,
+					item.Z
+				));
+			}
+		}
+		/**/
 
-    private bool IsCulled(Graphic g, double x, double y, double scaleX, double scaleY)
-    {
-        double halfW = g.Width * scaleX / 2f;
-        double halfH = g.Height * scaleY / 2f;
+		batch.Sort((a, b) => a.Z.CompareTo(b.Z));
 
-        double left = x - halfW;
-        double right = x + halfW;
-        double top = y - halfH;
-        double bottom = y + halfH;
+		pane.Renderer.Clear(0xFFFFFFFF); // White
 
-        return right < 0 ||
-            left > StageSize.x ||
-            bottom < 0 ||
-            top > StageSize.y;
+		// Draw pen first
+		if (penPath.Count >= 2)
+		{
 
-    }
+			for (int i = 0; i < penPath.Count - 1; i++)
+			{
+				foreach (var p in GetPointsOnLine(penPath[i], penPath[i + 1]))
+				{
+					Log.QuickLog(p.X, p.Y);
+					pane.Renderer.DrawPixel(
+						p.X + StageSize.X / 2,
+						p.Y + StageSize.Y / 2,
+						p.Color);
+				}
+			}
+		}
 
-    // Creates a Bitmap from the current graphics pane buffer.
-    private Bitmap CreateBitmapFromPane()
-    {
-        return new Bitmap(
-            PixelFormat.Bgra8888,
-            AlphaFormat.Premul,
-            gfxPane.BufferPtr,
-            new PixelSize((int)gfxPane.Width, (int)gfxPane.Height),
-            new Vector(96, 96),
-            gfxPane.Stride
-        );
-    }
+		// Draw items next
+		pane.Renderer.DrawBatch(batch);
+
+		var bitmap = pane.Present();
+
+		onFrame(bitmap);
+
+		_t++;
+	}
+
+	public static IEnumerable<PenPoint> GetPointsOnLine(PenPoint p1, PenPoint p2)
+	{
+		int x = p1.X;
+		int y = p1.Y;
+
+		int dx = System.Math.Abs(p2.X - p1.X);
+		int dy = System.Math.Abs(p2.Y - p1.Y);
+
+		int sx = x < p2.X ? 1 : -1;
+		int sy = y < p2.Y ? 1 : -1;
+
+		int err = dx - dy;
+
+		while (true)
+		{
+			yield return new PenPoint(x, y, p1.Color);
+
+			if (x == p2.X && y == p2.Y)
+				break;
+
+			int e2 = 2 * err;
+
+			if (e2 > -dy)
+			{
+				err -= dy;
+				x += sx;
+			}
+
+			if (e2 < dx)
+			{
+				err += dx;
+				y += sy;
+			}
+		}
+	}
+
+	private bool IsCulled(
+	Graphic g,
+	double x,
+	double y,
+	double scaleX,
+	double scaleY,
+	double rotationDegrees)
+	{
+		double w = g.Width * scaleX;
+		double h = g.Height * scaleY;
+
+		double radians = rotationDegrees * System.Math.PI / 180.0;
+		double cos = System.Math.Abs(System.Math.Cos(radians));
+		double sin = System.Math.Abs(System.Math.Sin(radians));
+
+		// Rotated AABB dimensions
+		double aabbW = w * cos + h * sin;
+		double aabbH = w * sin + h * cos;
+
+		double halfW = aabbW * 0.5;
+		double halfH = aabbH * 0.5;
+
+		double left = x - halfW;
+		double right = x + halfW;
+		double top = y - halfH;
+		double bottom = y + halfH;
+
+		return right < 0 ||
+			   left > StageSize.X ||
+			   bottom < 0 ||
+			   top > StageSize.Y;
+	}
+	// Creates a Bitmap from the current graphics pane buffer.
+	private Bitmap CreateBitmapFromPane()
+	{
+		return new Bitmap(
+			PixelFormat.Bgra8888,
+			AlphaFormat.Premul,
+			gfxPane.BufferPtr,
+			new Avalonia.PixelSize(gfxPane.Width, gfxPane.Height),
+			new Avalonia.Vector(96, 96),
+			gfxPane.Stride
+		);
+	}
+}
+
+public class PenPoint
+{
+	public int X;
+	public int Y;
+	public uint Color = 0x00000;
+
+	public PenPoint(int X, int Y, uint Color)
+	{
+		this.X = X;
+		this.Y = Y;
+		this.Color = Color;
+	}
 }

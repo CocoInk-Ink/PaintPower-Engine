@@ -1,6 +1,7 @@
 ﻿using Avalonia;
 using System;
 using System.Runtime.InteropServices;
+using Toolbox;
 using Toolbox.Sessions;
 
 namespace PaintPower;
@@ -12,6 +13,8 @@ class Program
     // yet and stuff might break.
     [STAThread]
     public static void Main(string[] args) {
+		PaintApplication.State = ApplicationState.PaintPower_Engine;
+
 		#if DEBUG
 			Session.InitializeSession<PaintPowerApp>(args, "Testing", "PaintPower-Engine");
 		#else

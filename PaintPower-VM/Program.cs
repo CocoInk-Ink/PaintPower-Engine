@@ -1,6 +1,8 @@
 ﻿using Avalonia;
 using Avalonia.Diagnostics;
 using System;
+using Toolbox;
+using Toolbox.Sessions;
 
 namespace PaintPower_VM;
 
@@ -10,8 +12,11 @@ class Program
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args) { 
+		PaintApplication.State = ApplicationState.VM;
+
+		Session.InitializeSession<App>(args, "1.0", "PaintPower Player");
+	}
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()

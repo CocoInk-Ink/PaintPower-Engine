@@ -14,6 +14,8 @@ public partial class StageAreaPart : TranslatableControl
 
     private readonly Dictionary<string, Sprite> _sprites = new();
 
+	public bool isRunning = false;
+
     public StageAreaPart()
     {
         InitializeComponent();

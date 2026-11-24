@@ -12,6 +12,7 @@ using PaintPower.Building;
 using PaintPower.Dialogs;
 using PaintPower.FileEditors;
 using PaintPower.ProjectSystem;
+using PaintPower_VM.VM;
 using PaintPower_VM.VMPanel;
 using Toolbox.Accessibility.Translation;
 using Toolbox.Logging;
@@ -37,7 +38,6 @@ public class ProjectEditorLogic
     public bool SaveNeeded { get; private set; }
     public bool IsNewProject { get; private set; } = true;
     private DispatcherTimer? _runtimeTimer;
-    private PaintProjectRuntime? _activeRuntime;
 
     public ProjectEditorLogic(ProjectEditor view)
     {
@@ -223,7 +223,7 @@ public class ProjectEditorLogic
         StopRuntime();
 
         // Initialize the runtime for the project
-        var runtime = new PaintProjectRuntime(Session.CurrentBuildSession);
+        var runtime = new VmRuntime();
         _activeRuntime = runtime;
         var stage = ProjectEditor.CurrentProjectEditor.VmPanelControl.FindControl<StageAreaPart>("StageArea");
         if (stage == null) throw new InvalidOperationException("StageAreaPart not found.");
@@ -887,17 +887,5 @@ public class ProjectEditorLogic
     {
         CloseCurrentEditor();
         _view.CenterHost.Content = editor;
-    }
-
-    private void StopRuntime()
-    {
-        _runtimeTimer?.Stop();
-        _runtimeTimer = null;
-        if (_activeRuntime != null)
-        {
-            foreach (var sprite in _activeRuntime.Sprites.Values.Distinct())
-                sprite.Dispose();
-            _activeRuntime = null;
-        }
     }
 }
