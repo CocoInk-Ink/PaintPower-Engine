@@ -201,6 +201,27 @@ public static class ResourceKit
 					public static string BrushHuge = string.Empty;
 				}
 			}
+
+			public static class Animated
+			{
+				public static class Clapperboard
+				{
+					public static class ClapperboardOpen
+					{
+						public static string open1 = string.Empty;
+						public static string open2 = string.Empty;
+						public static string open3 = string.Empty;
+						public static string open4 = string.Empty;
+					}
+					public static class ClapperboardClose
+					{
+						public static string close1 = string.Empty;
+						public static string close2 = string.Empty;
+						public static string close3 = string.Empty;
+						public static string close4 = string.Empty;
+					}
+				}
+			}
 		}
 	}
 

@@ -56,7 +56,20 @@ public static class ResourceManifest
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushNormal"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushNormal.png",
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushBig"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushBig.png",
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushVeryBig"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushVeryBig.png",
-        ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushHuge"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushHuge.png"
+        ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushHuge"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushHuge.png",
+
+
+		// Animated
+
+		// Clapperboard
+		["Images.Animated.Clapperboard.ClapperboardOpen.open1"] = "Images/Animated/Clapperboard/ClapperboardOpen1.png",
+		["Images.Animated.Clapperboard.ClapperboardOpen.open2"] = "Images/Animated/Clapperboard/ClapperboardOpen2.png",
+		["Images.Animated.Clapperboard.ClapperboardOpen.open3"] = "Images/Animated/Clapperboard/ClapperboardOpen3.png",
+		["Images.Animated.Clapperboard.ClapperboardOpen.open4"] = "Images/Animated/Clapperboard/ClapperboardOpen4.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close1"] = "Images/Animated/Clapperboard/ClapperboardClose1.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close2"] = "Images/Animated/Clapperboard/ClapperboardClose2.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close3"] = "Images/Animated/Clapperboard/ClapperboardClose3.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close4"] = "Images/Animated/Clapperboard/ClapperboardClose4.png"
     };
 
 	// Add your text files here.
