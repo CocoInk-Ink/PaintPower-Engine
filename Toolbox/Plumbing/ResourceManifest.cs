@@ -82,6 +82,8 @@ public static class ResourceManifest
     {
         ["Media.Audio.Click"] = "Binary/Sounds/Click.wav",
         ["Media.Audio.Build"] = "Binary/Sounds/Build.wav",
+		["Media.Audio.Slam"] = "Binary/Sounds/Slam.wav",
+		["Media.Audio.Open"] = "Binary/Sounds/Open.wav",
 
 
         /*==== Compilers ==== { */

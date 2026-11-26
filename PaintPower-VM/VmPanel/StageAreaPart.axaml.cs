@@ -25,10 +25,12 @@ public partial class StageAreaPart : TranslatableControl
 
 		TopbarStage.AddActions(() =>
 		{
-			SoundEffects.Play(SoundEffects.Slam);
+			SoundEffects.Slam.Play();
+			Log.QuickLog("Play clicked!");
 		}, () =>
 		{
-			SoundEffects.Play(SoundEffects.Open);
+			SoundEffects.Open.Play();
+			Log.QuickLog("Stop clicked!");
 		}, () => {});
     }
 

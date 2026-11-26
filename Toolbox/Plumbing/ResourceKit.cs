@@ -219,6 +219,8 @@ public static class ResourceKit
 		{
 			public static string Click = string.Empty;
 			public static string Build = string.Empty;
+			public static string Slam = string.Empty;
+			public static string Open = string.Empty;
 		}
 
 		public static class Fonts { }
