@@ -6,6 +6,8 @@ public static class SoundEffects
 {
     public static SoundEffect Click = new Click();
     public static SoundEffect Build = new BuildSound();
+	public static SoundEffect Slam = new Slam();
+	public static SoundEffect Open = new Open();
 
     public static void Play(SoundEffect soundEffect)
     {

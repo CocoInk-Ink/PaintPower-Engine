@@ -8,6 +8,7 @@ using Toolbox;
 using Toolbox.Display.Sprites;
 using Toolbox.Logging;
 using Toolbox.Runtime;
+using Toolbox.SoundEffects;
 
 namespace PaintPower_VM.VMPanel;
 
@@ -22,7 +23,13 @@ public partial class StageAreaPart : TranslatableControl
 		vmRuntime = new(this);
         HideExtraControls();
 
-		TopbarStage.AddActions(() => {}, () => {}, () => {});
+		TopbarStage.AddActions(() =>
+		{
+			SoundEffects.Play(SoundEffects.Slam);
+		}, () =>
+		{
+			SoundEffects.Play(SoundEffects.Open);
+		}, () => {});
     }
 
     public void ShowProcessingPanel()
