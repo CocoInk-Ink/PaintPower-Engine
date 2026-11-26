@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
+using PaintPower_VM.VM;
 using Toolbox;
 using Toolbox.Display.Sprites;
 using Toolbox.Logging;
@@ -11,16 +13,16 @@ namespace PaintPower_VM.VMPanel;
 
 public partial class StageAreaPart : TranslatableControl
 {
-
     private readonly Dictionary<string, Sprite> _sprites = new();
-
-	public bool isRunning = false;
+	private readonly VmRuntime vmRuntime;
 
     public StageAreaPart()
     {
         InitializeComponent();
-
+		vmRuntime = new(this);
         HideExtraControls();
+
+		TopbarStage.AddActions(() => {}, () => {}, () => {});
     }
 
     public void ShowProcessingPanel()

@@ -9,16 +9,21 @@ namespace PaintPower_VM.VM;
 public class VmRuntime
 {
 	private PaintProjectRuntime? runtime;
-	private DispatcherTimer _runtimeTimer;
+	private DispatcherTimer? _runtimeTimer;
 	private readonly StageAreaPart stage;
+
+	public static VmRuntime? current;
+
+	public bool IsRuntimeOld => runtime == null;
 
 	public VmRuntime(StageAreaPart stage)
 	{
 		this.stage = stage;
 
-		NewRuntime();
+		current = this;
 	}
-	private void NewRuntime()
+	
+	public void NewRuntime()
 	{
 		runtime = new PaintProjectRuntime(Session.CurrentBuildSession);
 
@@ -26,23 +31,27 @@ public class VmRuntime
 		// Start the project.
 		runtime.Start();
 
-		var _runtimeTimer = new DispatcherTimer
+		_runtimeTimer = new DispatcherTimer
 		{
 			Interval = TimeSpan.FromMilliseconds(16)
 		};
 		_runtimeTimer.Tick += (_, _) => stage.UpdateProjectState(runtime.Tick());
-		_runtimeTimer.Start();
 	}
 
-	private void d() { }
+	public void Start()
+	{
+		if (runtime == null || _runtimeTimer == null) throw new Exception("Runtime not created!");
+		_runtimeTimer.Start();
+		runtime.Start();
+	}
 
-	private void StopRuntime()
+	public void Stop()
 	{
 		_runtimeTimer?.Stop();
 		
 	}
 
-	private void ClearRuntime()
+	public void Clear()
 	{
 		_runtimeTimer?.Stop();
 		_runtimeTimer = null;
@@ -52,5 +61,7 @@ public class VmRuntime
 				sprite.Dispose();
 			runtime = null;
 		}
+
+		current = null;
 	}
 }

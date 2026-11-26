@@ -49,6 +49,8 @@ public class ProjectEditorLogic
 
 		NewProject();
 
+		if (Project == null) throw new Exception("Project is null!");
+
 		EditorManager = new FileEditorManager(Project.Workspace);
     }
 
@@ -87,7 +89,7 @@ public class ProjectEditorLogic
     // ------------------------------------------------------------
     public async void NewProject()
     {
-        StopRuntime();
+        VmRuntime.current?.Stop();
         SoundEffects.Click.Play();
 
         Project = new PaintProject();
@@ -106,7 +108,8 @@ public class ProjectEditorLogic
 
     public async Task LoadProject(string path, bool isDefaultProject)
     {
-        StopRuntime();
+        VmRuntime.current?.Stop();
+
         try
         {
             await _view.SetProjectLoading(true);
@@ -216,28 +219,19 @@ public class ProjectEditorLogic
             return;
         }
 
+		if (VmRuntime.current?.IsRuntimeOld != true)
+		{
+			VmRuntime.current?.Clear();
+		}
+
+		VmRuntime.current?.NewRuntime();
+
         Log.QuickLog("Running project");
 
         ProjectEditor.CurrentProjectEditor.SetUIMode(EditorUIMode.ProjectPlayer);
 
-        StopRuntime();
-
-        // Initialize the runtime for the project
-        var runtime = new VmRuntime();
-        _activeRuntime = runtime;
-        var stage = ProjectEditor.CurrentProjectEditor.VmPanelControl.FindControl<StageAreaPart>("StageArea");
-        if (stage == null) throw new InvalidOperationException("StageAreaPart not found.");
-
-        stage.SetRuntimeSprites(runtime.Sprites);
-        // Start the project.
-        runtime.Start();
-
-        _runtimeTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(16)
-        };
-        _runtimeTimer.Tick += (_, _) => stage.UpdateProjectState(runtime.Tick());
-        _runtimeTimer.Start();
+		var stage = ProjectEditor.CurrentProjectEditor.VmPanelControl.FindControl<StageAreaPart>("StageArea") ?? throw new InvalidOperationException("StageAreaPart not found.");
+		VmRuntime.current?.Start();
     }
 
     public async Task OpenProjectDialog()
@@ -358,7 +352,7 @@ public class ProjectEditorLogic
     public void CloseProject()
     {
         SoundEffects.Click.Play();
-        StopRuntime();
+        VmRuntime.current?.Stop();
 
         // if (!await AskSaveBeforeClosing())
         // return;
