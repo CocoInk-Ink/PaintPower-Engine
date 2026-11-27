@@ -58,6 +58,10 @@ public static class ResourceManifest
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushVeryBig"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushVeryBig.png",
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushHuge"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushHuge.png",
 
+		// Clapperboard
+		["Images.UI.Clapperboard._Clapperboard"] = "Images/UI/Clapperboard/Clapperboard.png",
+		["Images.UI.Clapperboard.ClapperboardOpen"] = "Images/UI/Clapperboard/ClapperboardOpen.png",
+		["Images.UI.Clapperboard.ClapperboardClose"] = "Images/UI/Clapperboard/ClapperboardClose.png",
 
 		// Animated
 

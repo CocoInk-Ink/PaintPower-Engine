@@ -202,27 +202,35 @@ public static class ResourceKit
 				}
 			}
 
-			public static class Animated
+			public static class Clapperboard
 			{
-				public static class Clapperboard
+				public static string _Clapperboard = string.Empty;
+				public static string ClapperboardOpen = string.Empty;
+				public static string ClapperboardClose = string.Empty;
+			}
+		}
+
+		public static class Animated
+		{
+			public static class Clapperboard
+			{
+				public static class ClapperboardOpen
 				{
-					public static class ClapperboardOpen
-					{
-						public static string open1 = string.Empty;
-						public static string open2 = string.Empty;
-						public static string open3 = string.Empty;
-						public static string open4 = string.Empty;
-					}
-					public static class ClapperboardClose
-					{
-						public static string close1 = string.Empty;
-						public static string close2 = string.Empty;
-						public static string close3 = string.Empty;
-						public static string close4 = string.Empty;
-					}
+					public static string open1 = string.Empty;
+					public static string open2 = string.Empty;
+					public static string open3 = string.Empty;
+					public static string open4 = string.Empty;
+				}
+				public static class ClapperboardClose
+				{
+					public static string close1 = string.Empty;
+					public static string close2 = string.Empty;
+					public static string close3 = string.Empty;
+					public static string close4 = string.Empty;
 				}
 			}
 		}
+
 	}
 
 	public static class Documents
@@ -268,7 +276,8 @@ public static class ResourceKit
 		{
 			public static string DefaultProject_1 = string.Empty;
 
-			public static class Compilers {
+			public static class Compilers
+			{
 				public static class PaintScriptCompiler
 				{
 					public static string p0_1_0 = string.Empty;
