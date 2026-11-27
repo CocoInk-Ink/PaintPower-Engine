@@ -134,6 +134,7 @@ public interface IAnimatedSurface
 	void SetAnimation(string name, Bitmap[] animation);
 	void PlayAnimation(string name);
 	void StopAnimation();
+	void SetFrame(string animation, int frameIndex);
 }
 
 public class AnimatedButton : Button, IAnimatedSurface
@@ -166,6 +167,11 @@ public class AnimatedButton : Button, IAnimatedSurface
 		timer.Stop();
 		currentAnimation = null;
 		currentFrame = 0;
+	}
+
+	public void SetFrame(string animation, int frameIndex)
+	{
+		image.Source = animations[animation][frameIndex];
 	}
 
 	public void PlayAnimation(string name)
@@ -223,5 +229,7 @@ public class AnimatedClapperboardButton : AnimatedButton
 			ResourceKit.AsBitmap(ResourceKit.Images.Animated.Clapperboard.ClapperboardClose.close3),
 			ResourceKit.AsBitmap(ResourceKit.Images.Animated.Clapperboard.ClapperboardClose.close4)
 		});
+
+		SetFrame("Open", 3);
 	}
 }

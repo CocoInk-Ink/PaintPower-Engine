@@ -1,71 +1,53 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="PaintPower_VM.VMPanel.TopBarStagePart">
+<UserControl
+	x:Class="PaintPower_VM.VMPanel.TopBarStagePart"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:tb="clr-namespace:Toolbox;assembly=Toolbox">
 
-    <Border Background="#f0f0f0"
-            CornerRadius="8,8,0,0"
-            BorderBrush="#c0c0c0"
-            BorderThickness="1"
-            Padding="6">
+	<Border
+		Padding="6"
+		Background="#f0f0f0"
+		BorderBrush="#c0c0c0"
+		BorderThickness="1"
+		CornerRadius="8,8,0,0">
 
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto"
-              VerticalAlignment="Center">
+		<Grid VerticalAlignment="Center" ColumnDefinitions="Auto,*,Auto,Auto">
 
-            <!-- Left side: Stage title or empty space -->
-            <TextBlock Text="Stage"
-                       FontSize="14"
-                       Foreground="#444"
-                       VerticalAlignment="Center"
-                       Margin="4 0"/>
+			<!--  Left side: Stage title or empty space  -->
+			<TextBlock
+				Margin="4,0"
+				VerticalAlignment="Center"
+				FontSize="14"
+				Foreground="#444"
+				Text="Stage" />
 
-            <!-- Spacer -->
-            <Grid Grid.Column="1"/>
+			<!--  Spacer  -->
+			<Grid Grid.Column="1" />
 
-            <!-- Fullscreen button -->
-            <Button Grid.Column="2"
-                    Width="28" Height="28"
-                    Background="#4da3ff"
-                    BorderBrush="#3a8bd6"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Margin="4 0"
-                    x:Name="FullscreenButton">
-                <TextBlock Text="[+]"
-                           FontSize="16"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
-            </Button>
+			<!--  Fullscreen button  -->
+			<Button
+				x:Name="FullscreenButton"
+				Grid.Column="2"
+				Width="28"
+				Height="28"
+				Margin="4,0"
+				Background="#4da3ff"
+				BorderBrush="#3a8bd6"
+				BorderThickness="1"
+				CornerRadius="4">
+				<TextBlock
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					FontSize="16"
+					Text="[+]" />
+			</Button>
 
-            <!-- Green flag -->
-            <Button Grid.Column="3"
-                    Width="28" Height="28"
-                    Background="#4caf50"
-                    BorderBrush="#3e8c41"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Margin="4 0"
-                    x:Name="StartButton">
-                <TextBlock Text=">"
-                           FontSize="16"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
-            </Button>
+			<tb:AnimatedClapperboardButton
+				x:Name="ClapperboardButton"
+				Grid.Column="3"
+				Width="48"
+				Height="48" />
 
-            <!-- Red stop -->
-            <Button Grid.Column="4"
-                    Width="28" Height="28"
-                    Background="#e53935"
-                    BorderBrush="#b52c2a"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Margin="4 0"
-                    x:Name="StopButton">
-                <TextBlock Text="||"
-                           FontSize="16"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
-            </Button>
-
-        </Grid>
-    </Border>
+		</Grid>
+	</Border>
 </UserControl>

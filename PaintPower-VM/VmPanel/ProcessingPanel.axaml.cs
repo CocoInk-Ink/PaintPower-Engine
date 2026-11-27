@@ -51,5 +51,4 @@ public partial class ProcessingPanel : TranslatableControl
         SubheaderText2.Text = text;
         SubheaderText2.InvalidateVisual();
     }
-
 }

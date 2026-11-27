@@ -192,6 +192,7 @@ public partial class ProjectEditor : Editor
         if (mode == EditorUIMode.ProjectPlayer)
         {
             StageArea?.ShowExtraControls();
+			StageArea?.ShowPlayOverlay();
         }
 
         Avalonia.Threading.Dispatcher.UIThread.Post(() => { InvalidateVisual(); });

@@ -219,19 +219,11 @@ public class ProjectEditorLogic
             return;
         }
 
-		if (VmRuntime.current?.IsRuntimeOld != true)
-		{
-			VmRuntime.current?.Clear();
-		}
-
-		VmRuntime.current?.NewRuntime();
-
         Log.QuickLog("Running project");
 
         ProjectEditor.CurrentProjectEditor.SetUIMode(EditorUIMode.ProjectPlayer);
 
 		var stage = ProjectEditor.CurrentProjectEditor.VmPanelControl.FindControl<StageAreaPart>("StageArea") ?? throw new InvalidOperationException("StageAreaPart not found.");
-		VmRuntime.current?.Start();
     }
 
     public async Task OpenProjectDialog()

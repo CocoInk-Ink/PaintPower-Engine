@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using PaintPower_VM.VM;
@@ -14,89 +16,160 @@ namespace PaintPower_VM.VMPanel;
 
 public partial class StageAreaPart : TranslatableControl
 {
-    private readonly Dictionary<string, Sprite> _sprites = new();
+	private readonly Dictionary<string, Sprite> _sprites = new();
 	private readonly VmRuntime vmRuntime;
+	private bool isRunning;
 
-    public StageAreaPart()
-    {
-        InitializeComponent();
-		vmRuntime = new(this);
-        HideExtraControls();
+	private void StartRuntime()
+	{
+		TopbarStage.ClapperboardButton.PlayAnimation("Close");
+		isRunning = true;
 
-		TopbarStage.AddActions(() =>
+		Task.Run(async () =>
 		{
+			await Task.Delay(200);
+
 			SoundEffects.Slam.Play();
-			Log.QuickLog("Play clicked!");
-		}, () =>
+
+			VmRuntime.current?.Start();
+		});
+	}
+
+	private void StopRuntime()
+	{
+		TopbarStage.ClapperboardButton.PlayAnimation("Open");
+
+		isRunning = false;
+
+		SoundEffects.Open.Play();
+
+		// VmRuntime.current?.Stop();
+	}
+
+	private void ToggleRuntime()
+	{
+		if (isRunning)
 		{
-			SoundEffects.Open.Play();
-			Log.QuickLog("Stop clicked!");
-		}, () => {});
-    }
+			StopRuntime();
+		}
+		else
+		{
+			StartRuntime();
+		}
+	}
 
-    public void ShowProcessingPanel()
-    {
-        LoadingPart.IsVisible = true;
-        InvalidateVisual();
-    }
+	public StageAreaPart()
+	{
+		InitializeComponent();
 
-    public void HideProcessingPanel()
-    {
-        LoadingPart.IsVisible = false;
-        InvalidateVisual();
-    }
+		vmRuntime = new(this);
 
-    public void HideExtraControls()
-    {
-        ExtraControls.IsVisible = false;
-        InvalidateVisual();
-    }
+		HideExtraControls();
 
-    public void ShowExtraControls()
-    {
-        ExtraControls.IsVisible = true;
-        InvalidateVisual();
-    }
+		TopbarStage.ClapperboardButton.Click += (_, _) =>
+		{
+			HidePlayOverlay();
+			ToggleRuntime();
+		};
 
-    public void UpdateProjectState(RuntimeState state)
-    {
-        // 1. Log new messages from the runtime state
-        foreach (var log in state.NewLogs)
-        {
-            Log.QuickLog($"Message from Runtime: {log}");
-        }
+		PlayButtonOverlay.PlayClicked += (_, _) =>
+		{
+			NewRuntime();
+			ToggleRuntime();
 
-        // 2. Update positions of stage elements.
-        foreach (var target in state.Targets)
-        {
-            string spriteKey = string.IsNullOrWhiteSpace(target.Instance) ? target.Name : target.Instance;
-            if (_sprites.TryGetValue(spriteKey, out var sprite))
-            {
-                sprite.x = target.X;
-                sprite.y = target.Y;
-                sprite.IsVisible = target.Visible;
-            }
-        }
+			HidePlayOverlay();
+		};
 
-        // 3. Refresh the stage display if needed
-        if (state.RefreshNeeded)
-        {
-            StageControl.Diplay.Tick((Bitmap b) => { this.StageControl.SetBitmap(b); });
-        }
-    }
+		ExitButton.Click += (sender, e) =>
+		{
+			StopRuntime();
+		};
+	}
 
-    public void SetRuntimeSprites(IReadOnlyDictionary<string, Sprite> sprites)
-    {
-        _sprites.Clear();
-        StageControl.Diplay.items.Clear();
+	private void NewRuntime()
+	{
+		if (VmRuntime.current?.IsRuntimeOld != true)
+		{
+			VmRuntime.current?.Clear();
+		}
 
-        foreach (var (key, sprite) in sprites)
-        {
-            _sprites[key] = sprite;
-            _sprites[sprite.Name] = sprite;
-            if (!string.IsNullOrWhiteSpace(sprite.InstanceName))
-                _sprites[sprite.InstanceName] = sprite;
-            StageControl.Diplay.items.Add(sprite);
-        }
-    }
+		VmRuntime.current?.NewRuntime();
+		VmRuntime.current?.Start();
+	}
+
+	public void ShowProcessingPanel()
+	{
+		LoadingPart.IsVisible = true;
+		InvalidateVisual();
+	}
+
+	public void HideProcessingPanel()
+	{
+		LoadingPart.IsVisible = false;
+		InvalidateVisual();
+	}
+
+	public void HideExtraControls()
+	{
+		ExtraControls.IsVisible = false;
+		InvalidateVisual();
+	}
+
+	public void ShowExtraControls()
+	{
+		ExtraControls.IsVisible = true;
+		InvalidateVisual();
+	}
+
+	public void UpdateProjectState(RuntimeState state)
+	{
+		// 1. Log new messages from the runtime state
+		foreach (var log in state.NewLogs)
+		{
+			Log.QuickLog($"Message from Runtime: {log}");
+		}
+
+		// 2. Update positions of stage elements.
+		foreach (var target in state.Targets)
+		{
+			string spriteKey = string.IsNullOrWhiteSpace(target.Instance) ? target.Name : target.Instance;
+			if (_sprites.TryGetValue(spriteKey, out var sprite))
+			{
+				sprite.x = target.X;
+				sprite.y = target.Y;
+				sprite.IsVisible = target.Visible;
+			}
+		}
+
+		// 3. Refresh the stage display if needed
+		if (state.RefreshNeeded)
+		{
+			StageControl.Diplay.Tick((Bitmap b) => { this.StageControl.SetBitmap(b); });
+		}
+	}
+
+	public void SetRuntimeSprites(IReadOnlyDictionary<string, Sprite> sprites)
+	{
+		_sprites.Clear();
+		StageControl.Diplay.items.Clear();
+
+		foreach (var (key, sprite) in sprites)
+		{
+			_sprites[key] = sprite;
+			_sprites[sprite.Name] = sprite;
+			if (!string.IsNullOrWhiteSpace(sprite.InstanceName))
+				_sprites[sprite.InstanceName] = sprite;
+			StageControl.Diplay.items.Add(sprite);
+		}
+	}
+
+	public void ShowPlayOverlay()
+	{
+		PlayButtonOverlay.IsVisible = true;
+	}
+
+	public void HidePlayOverlay()
+	{
+		PlayButtonOverlay.IsVisible = false;
+	}
 }
