@@ -1,42 +1,33 @@
 <UserControl
-    x:Class="PaintPower_VM.VMPanel.ReadyToPlayOverlay"
-    xmlns="https://github.com/avaloniaui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	x:Class="PaintPower_VM.VMPanel.ReadyToPlayOverlay"
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Grid>
+	<Grid x:Name="OverlayRoot">
 
-        <!-- Full overlay -->
-        <Border Background="#60000000"/>
+		<!--  Full-screen dim  -->
+		<Border Background="#70000000" />
 
-        <!-- Clickable play area -->
-        <Button
-            x:Name="PlayButton"
-            Background="Transparent"
-            BorderThickness="0"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Stretch">
+		<!--  Scratch-style play circle  -->
+		<Border
+			Width="110"
+			Height="110"
+			HorizontalAlignment="Center"
+			VerticalAlignment="Center"
+			Background="#FFFFFF"
+			BorderBrush="#E5E5E5"
+			BorderThickness="8"
+			CornerRadius="55">
 
-            <Border
-                Width="110"
-                Height="110"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Background="#FFFFFF"
-                BorderBrush="#E5E5E5"
-                BorderThickness="8"
-                CornerRadius="55">
+			<Image
+				Width="54"
+				Height="54"
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Source="avares://Assets/Resources/Images/UI/Clapperboard/Clapperboard.png" />
 
-                <Image
-                    Width="54"
-                    Height="54"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Source="avares://Assets/Resources/Images/UI/Clapperboard/Clapperboard.png"/>
+		</Border>
 
-            </Border>
-
-        </Button>
-
-    </Grid>
+	</Grid>
 
 </UserControl>
