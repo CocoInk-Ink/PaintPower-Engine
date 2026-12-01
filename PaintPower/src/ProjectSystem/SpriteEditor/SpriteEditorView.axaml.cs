@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
@@ -9,8 +11,6 @@ using PaintPower.ProjectSystem;
 using Toolbox.Accessibility.Translation;
 using Toolbox.Logging;
 using Toolbox.SoundEffects;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PaintPower.ProjectSystem.SpriteEditor;
 
@@ -218,7 +218,7 @@ public partial class SpriteEditorView : SpriteEditor
         return EditorTypes.FindEditorFromExt(Path.GetExtension(fullPath)) switch
         {
             "Paint" => (int)SpriteEditorTab.Paint,
-			"Script" => (int)SpriteEditorTab.Script,
+            "Script" => (int)SpriteEditorTab.Script,
             "Animation" => (int)SpriteEditorTab.Animation,
             "Sound" => (int)SpriteEditorTab.Sound,
             "Video" => (int)SpriteEditorTab.VideoPlayer,
@@ -358,11 +358,28 @@ public partial class SpriteEditorView : SpriteEditor
 
     private void RefreshSkinList(SkinDefinition? selectedSkin)
     {
-		if (SkinList == null)
-			return;
+        if (SkinList == null)
+            return;
 
         SkinList.ItemsSource = null;
         SkinList.ItemsSource = _sprite.Skins;
         SkinList.SelectedItem = selectedSkin;
+    }
+
+    private bool _propertiesVisible = true;
+
+    private void ToggleProperties()
+    {
+        MainGrid.ColumnDefinitions[2].Width =
+            _propertiesVisible
+                ? new GridLength(0)
+                : new GridLength(200);
+
+        _propertiesVisible = !_propertiesVisible;
+    }
+
+    private void ToggleProperties_Click(object? sender, RoutedEventArgs e)
+    {
+        ToggleProperties();
     }
 }

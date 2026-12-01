@@ -6,7 +6,74 @@
 	xmlns:sprite="clr-namespace:PaintPower.ProjectSystem.SpriteEditor">
 
 	<TabControl x:Name="MainTabs" SelectionChanged="MainTab_SelectionChanged">
-		<TabItem Header="Sprite Properties/Skins">
+
+		<TabItem Header="Sprite Explorer">
+
+			<Grid x:Name="MainGrid" ColumnDefinitions="*,5,200">
+
+				<!--  Main Content  -->
+				<Grid Grid.Column="0" ColumnDefinitions="260,5,*">
+
+					<explorer:ExplorerView x:Name="Explorer" Grid.Column="0" />
+
+					<GridSplitter
+						Grid.Column="1"
+						Width="5"
+						Background="{DynamicResource SplitterColor}"
+						ResizeBehavior="PreviousAndNext"
+						ResizeDirection="Columns" />
+
+					<Grid
+						Grid.Column="2"
+						HorizontalAlignment="Stretch"
+						VerticalAlignment="Stretch"
+						RowDefinitions="50,*">
+
+						<Border Grid.Row="0" Background="#7E8B96">
+							<TabStrip
+								x:Name="EditorTabs"
+								x:CompileBindings="False"
+								SelectionChanged="TabStrip_SelectionChanged">
+								<TabStripItem x:Name="PaintTab">Paint</TabStripItem>
+								<TabStripItem x:Name="ScriptTab">Script/Text</TabStripItem>
+								<TabStripItem x:Name="AnimationTab">AnimationTab</TabStripItem>
+								<TabStripItem x:Name="SoundTab">Audio</TabStripItem>
+								<TabStripItem x:Name="VideoTab">Video</TabStripItem>
+
+								<Button
+									Width="30"
+									Height="30"
+									Click="ToggleProperties_Click"
+									Content="&lt;" />
+							</TabStrip>
+						</Border>
+
+						<ContentControl
+							x:Name="EditorHost"
+							Grid.Row="1"
+							HorizontalAlignment="Stretch"
+							VerticalAlignment="Stretch"
+							x:CompileBindings="False" />
+					</Grid>
+				</Grid>
+
+				<!--  Collapsible Properties  -->
+
+				<GridSplitter
+					Grid.Column="1"
+					Width="5"
+					Background="{DynamicResource SplitterColor}"
+					ResizeBehavior="PreviousAndNext"
+					ResizeDirection="Columns" />
+
+				<Border Grid.Column="2" Background="{DynamicResource LeftPanelBackground}">
+					<sprite:SpritePropertiesView x:Name="SpriteProperties" />
+				</Border>
+
+			</Grid>
+		</TabItem>
+
+		<TabItem Header="Skins">
 			<Grid ColumnDefinitions="240,5,*">
 				<Grid
 					Grid.Column="0"
@@ -62,61 +129,5 @@
 			</Grid>
 
 		</TabItem>
-
-		<TabItem Header="Sprite Explorer">
-			<Grid ColumnDefinitions="260,5,*">
-				<Border Grid.Column="0" Background="{DynamicResource LeftPanelBackground}">
-					<sprite:SpritePropertiesView x:Name="SpriteProperties" />
-				</Border>
-				<GridSplitter
-					Grid.Column="1"
-					Width="5"
-					Background="{DynamicResource SplitterColor}"
-					ResizeBehavior="PreviousAndNext"
-					ResizeDirection="Columns" />
-				<Grid Grid.Column="2" ColumnDefinitions="260,5,*">
-
-					<!--  INNER LEFT: File Explorer  -->
-					<explorer:ExplorerView x:Name="Explorer" Grid.Column="0" />
-
-					<!--  SPLITTER  -->
-					<GridSplitter
-						Grid.Column="1"
-						Width="5"
-						Background="{DynamicResource SplitterColor}"
-						ResizeBehavior="PreviousAndNext"
-						ResizeDirection="Columns" />
-
-					<!--  INNER RIGHT: Editor Host  -->
-					<Grid
-						Grid.Column="2"
-						HorizontalAlignment="Stretch"
-						VerticalAlignment="Stretch"
-						RowDefinitions="50,*">
-
-						<Border Grid.Row="0" Background="#7E8B96">
-							<TabStrip
-								x:Name="EditorTabs"
-								x:CompileBindings="False"
-								SelectionChanged="TabStrip_SelectionChanged">
-								<TabStripItem x:Name="PaintTab">Paint</TabStripItem>
-								<TabStripItem x:Name="ScriptTab">Script/Text</TabStripItem>
-								<TabStripItem x:Name="AnimationTab">AnimationTab</TabStripItem>
-								<TabStripItem x:Name="SoundTab">Audio</TabStripItem>
-								<TabStripItem x:Name="VideoTab">Video</TabStripItem>
-							</TabStrip>
-						</Border>
-
-						<ContentControl
-							x:Name="EditorHost"
-							Grid.Row="1"
-							HorizontalAlignment="Stretch"
-							VerticalAlignment="Stretch"
-							x:CompileBindings="False" />
-					</Grid>
-				</Grid>
-			</Grid>
-		</TabItem>
-
 	</TabControl>
 </UserControl>
