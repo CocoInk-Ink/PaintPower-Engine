@@ -20,6 +20,14 @@ public partial class StageAreaPart : TranslatableControl
 	private readonly VmRuntime vmRuntime;
 	private bool isRunning;
 
+	public enum StageMode
+	{
+		Editor,
+		Loading,
+		ReadyToPlay,
+		Playing
+	}
+
 	private void StartRuntime()
 	{
 		TopbarStage.ClapperboardButton.PlayAnimation("Close");
@@ -171,5 +179,38 @@ public partial class StageAreaPart : TranslatableControl
 	public void HidePlayOverlay()
 	{
 		PlayButtonOverlay.IsVisible = false;
+	}
+
+	public void SetMode(StageMode mode)
+	{
+		PlayButtonOverlay.IsVisible = false;
+		LoadingPart.IsVisible = false;
+		TopbarStage.SetTouchable(false); // Disable touch interaction for the top bar
+		TopbarStage.IsVisible = true;
+		ExtraControls.IsVisible = false;
+
+		switch (mode)
+		{
+			case StageMode.Editor:
+				break;
+
+			case StageMode.Loading:
+				LoadingPart.IsVisible = true;
+				TopbarStage.SetTouchable(false); // Disable touch interaction for the top bar
+				break;
+
+			case StageMode.ReadyToPlay:
+				TopbarStage.IsVisible = true;
+				PlayButtonOverlay.IsVisible = true;
+				ExtraControls.IsVisible = true;
+				TopbarStage.SetTouchable(true); // Enable touch interaction for the top bar
+				break;
+
+			case StageMode.Playing:
+				TopbarStage.IsVisible = true;
+				ExtraControls.IsVisible = true;
+				TopbarStage.SetTouchable(true); // Enable touch interaction for the top bar
+				break;
+		}
 	}
 }

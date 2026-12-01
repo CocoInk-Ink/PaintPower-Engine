@@ -17,4 +17,9 @@ public partial class TopBarStagePart : TranslatableControl
 		FullscreenButton.Click += (_, _) =>
 			FullscreenClicked?.Invoke();
 	}
+
+	public void SetTouchable(bool isTouchable)
+	{
+		this.IsHitTestVisible = isTouchable;
+	}
 }
