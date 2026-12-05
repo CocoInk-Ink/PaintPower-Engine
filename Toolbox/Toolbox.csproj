@@ -49,7 +49,7 @@
   </ItemGroup>
 
   <Target Name="GenerateBuildInfo" BeforeTargets="BeforeBuild">
-    <Exec Command="powershell -ExecutionPolicy Bypass -File ..\bake_timestamp.ps1" />
+    <Exec Command="powershell -ExecutionPolicy Bypass -File ../bake_timestamp.ps1" />
   </Target>
 
 </Project>
