@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PaintPower.Dialogs.AboutWindowDialog"
+        Width="460" Height="300"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <StackPanel Margin="16" Spacing="16">
+        <TextBlock Text="The xPaint Project" FontSize="16" FontWeight="Bold" />
+		<TextBlock Text="{DynamicResource BrandName}" TextWrapping="NoWrap" />
+        <TextBlock Text="{DynamicResource BrandVersion}" TextWrapping="NoWrap" />
+		<TextBlock Text="Contributors" FontSize="12" />
+		<StackPanel>
+			<StackPanel><TextBlock Text="CocoBox84" /><HyperlinkButton NavigateUri="https://github.com/CocoBox84/" Content="On GitHub" /></StackPanel>
+		</StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Ok" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

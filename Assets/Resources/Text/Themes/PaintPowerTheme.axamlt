@@ -13,6 +13,7 @@
     <x:Boolean x:Key="ShowLogo">True</x:Boolean>
 
     <x:String x:Key="BrandName">PaintPower Engine</x:String>
+	<x:String x:Key="BrandVersion">{DynamicResource EngineVersion}</x:String>
 
     <!-- Brand name fallback -->
     <x:String x:Key="EngineName">PaintPower Engine</x:String>

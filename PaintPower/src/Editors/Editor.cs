@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using PaintPower.Dialogs;
 using Toolbox;
 using Toolbox.Accessibility.Translation;
 
@@ -38,7 +39,7 @@ public partial class Editor : TranslatableControl
 
     protected List<HeaderItem> StandardHelpMenu() => new()
     {
-        new HeaderItem { Label = "About" },
+        new HeaderItem { Label = "About", Command = async () => { await new AboutWindowDialog().ShowDialog(MainWindow.window); } },
         new HeaderItem { Label = "Documentation" },
         new HeaderItem { Label = "Videos" },
         new HeaderItem { Label = "Tutorials" }
