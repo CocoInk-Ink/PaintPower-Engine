@@ -1,19 +1,20 @@
 # PaintPower Engine
 
-**Copyright (c) 2026 CocoInk Software.**  
+**Copyright (c) 2026 CocoInk Software.**
 **The xPaint Project, PaintPower Engine.**
 
 ## Getting started
 
-Clone this repository with its required submodules:
+Clone this repository and initialize its top-level submodules:
 
 ```sh
-git clone --recurse-submodules https://github.com/CocoInk-Ink/PaintPower-Engine.git
+git clone https://github.com/CocoInk-Ink/PaintPower-Engine.git
 cd PaintPower-Engine
+git -c submodule.recurse=false submodule update --init -- "PaintScript Engine" "PaintScript Standard" WXV
 dotnet build PaintPower-Engine.sln
 ```
 
-If you already cloned without submodules, run `git submodule update --init --recursive` from the repository directory. Building requires the .NET 6 SDK.
+Use the update command above instead of `git clone --recurse-submodules`: PaintScript Standard has a case mismatch between its nested Paintscript-Language-Support gitlink and `.gitmodules` path, which makes recursive initialization fail. The top-level command still checks out WXV and the other engine dependencies. Building requires the .NET 6 SDK.
 
 ## What is PaintPower?
 
