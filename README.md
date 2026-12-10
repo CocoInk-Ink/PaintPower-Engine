@@ -3,6 +3,18 @@
 **Copyright (c) 2026 CocoInk Software.**  
 **The xPaint Project, PaintPower Engine.**
 
+## Getting started
+
+Clone this repository with its required submodules:
+
+```sh
+git clone --recurse-submodules https://github.com/CocoInk-Ink/PaintPower-Engine.git
+cd PaintPower-Engine
+dotnet build PaintPower-Engine.sln
+```
+
+If you already cloned without submodules, run `git submodule update --init --recursive` from the repository directory. Building requires the .NET 6 SDK.
+
 ## What is PaintPower?
 
 The PaintPower Engine is just the underlying application of xPaint.
@@ -50,7 +62,7 @@ These two projects use another three:
 
 Assets        (Stores assets like images, sounds, themes, default projects, etc...)
 Toolbox       (Tools that both the PaintPower and PaintPower-VM projects use)
-PaintScript Standard ((Submodule, not included with repo on download) The runtime for PaintScript)
+PaintScript Standard (Submodule; included when cloned recursively)
 
 ## ResourceKit
 
