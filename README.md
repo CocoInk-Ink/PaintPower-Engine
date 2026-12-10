@@ -5,16 +5,19 @@
 
 ## Getting started
 
-Clone this repository and initialize its top-level submodules:
+Clone this repository and initialize all submodules:
 
 ```sh
 git clone https://github.com/CocoInk-Ink/PaintPower-Engine.git
 cd PaintPower-Engine
 git -c submodule.recurse=false submodule update --init -- "PaintScript Engine" "PaintScript Standard" WXV
+git -C WXV submodule update --init --recursive
+git -C "PaintScript Standard" config -f .gitmodules submodule.PaintScript-Language-Support.path Paintscript-Language-Support
+git -C "PaintScript Standard" submodule update --init --recursive
 dotnet build PaintPower-Engine.sln
 ```
 
-Use the update command above instead of `git clone --recurse-submodules`: PaintScript Standard has a case mismatch between its nested Paintscript-Language-Support gitlink and `.gitmodules` path, which makes recursive initialization fail. The top-level command still checks out WXV and the other engine dependencies. Building requires the .NET 6 SDK.
+Use these commands instead of `git clone --recurse-submodules`: PaintScript Standard has a case mismatch between its nested Paintscript-Language-Support gitlink and `.gitmodules` path, which makes recursive initialization fail. The commands above initialize WXV's PXVAudio and PXVVideo submodules and work around the mismatch. Building requires the .NET 6 SDK.
 
 ## What is PaintPower?
 
