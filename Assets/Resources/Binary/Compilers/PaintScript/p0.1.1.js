@@ -1,1 +1,1537 @@
-var compilePaintScript;(()=>{"use strict";const e={d:(t,s)=>{for(var i in s)e.o(s,i)&&!e.o(t,i)&&Object.defineProperty(t,i,{enumerable:!0,get:s[i]})},o:(e,t)=>Object.prototype.hasOwnProperty.call(e,t)};let t={};(()=>{e.d(t,{default:()=>O});const s=[["NUMBER",/\d+(\.\d+)?/y],["STRING",/"[^"]*"|'[^']*'/y],["AT_EVENT",/@[A-Za-z_][A-Za-z0-9_]*/y],["IDENT",/[A-Za-z_][A-Za-z0-9_]*/y],["OP",/==|!=|<=|>=|&&|\|\||\+\+|--|\+=|-=|!|\+|-|\*|\/|=|<|>/y],["LPAREN",/\(/y],["RPAREN",/\)/y],["LBRACE",/\{/y],["RBRACE",/\}/y],["LBRACKET",/\[/y],["RBRACKET",/\]/y],["COLON",/:/y],["SEMICOLON",/;/y],["COMMA",/,/y],["DOT",/\./y],["NEWLINE",/\n/y],["SKIP",/[ \t\r]+/y],["MISMATCH",/./y]];class i{}class n extends i{constructor(e,t,s,i,n,a,r){super(),this.version=e,this.sprite=t,this.instance=s,this.globals=i,this.publics=[],this.vars=n,this.events=r,this.functions=a}}class a extends i{constructor(e,t,s="sprite",i=!1,n=!1,a=null){super(),this.name=e,this.type=t,this.scope=s,this.isPublic=i,this.isPrivate=n,this.initializer=a}}class r extends i{constructor(e,t,s){super(),this.name=e,this.params=t,this.body=s}}class p extends r{constructor(e,t,s,i){super(e,s,i),this.messages=t}}class c extends i{constructor(e,t=!1){super(),this.message=e,this.wait=t}}class h extends i{constructor(e){super(),this.name=e}}class o extends i{constructor(e,t=[]){super(),this.name=e,this.args=t}}class l extends i{constructor(e,t,s=[]){super(),this.target=e,this.method=t,this.args=s}}class u extends i{constructor(e,t,s,i,n,a,r){super(),this.name=e,this.strict=t,this.params=s,this.return_type=i,this.isPublic=n,this.isPrivate=a,this.body=r instanceof d?r:new d(r??[])}}class d extends i{constructor(e=[]){super(),this.statements=e}}class v extends i{constructor(e,t){super(),this.target=e,this.value=t}}class f extends i{constructor(e){super(),this.raw=e}}class _ extends i{constructor(e){super(),this.raw=e}}class m extends i{constructor(e,t,s=null){super(),this.condition=e,this.then_block=t,this.else_block=s}}class E extends i{constructor(e,t,s){super(),this.condition=e,this.body=t,this.mode=s}}class k extends i{constructor(e,t){super(),this.name=e,this.args=t}}class y extends i{constructor(e,t,s){super(),this.op=e,this.left=t,this.right=s}}class R extends i{constructor(e,t){super(),this.op=e,this.expr=t}}class w extends i{constructor(e){super(),this.name=e}}class x extends i{constructor(e,t){super(),this.type=e,this.value=t}}function A(e){if(e instanceof x)return{kind:"literal",type:e.type,value:e.value};if(e instanceof w)return{kind:"var",name:e.name};if(e instanceof l)return{kind:"member",target:e.target,method:e.method,args:e.args.map(A)};if(e instanceof y)return{kind:"binary",op:e.op,left:A(e.left),right:A(e.right)};if(e instanceof R)return{kind:"unary",op:e.op,expr:A(e.expr)};if(e instanceof f)return e.raw;throw new Error(`Unsupported expression in IR: ${e?.constructor?.name??typeof e}`)}function N(e){if(e instanceof c)return{op:e.wait?"broadcastAndWait":"broadcast",fields:{message:e.message}};if(e instanceof h)return{op:"event_call",fields:{name:e.name,args:[]}};if(e instanceof o||e instanceof k)return{op:"call",fields:{name:e.name,args:e.args.map(A)}};if(e instanceof l)return{op:"call",fields:{name:{kind:"member",args:[{kind:"literal",type:"String",value:e.target},{kind:"literal",type:"String",value:e.method}]},args:e.args.map(A)}};if(e instanceof v)return{op:"assign",fields:{name:e.target.name,value:A(e.value)}};if(e instanceof m)return{op:"if",fields:{condition:A(e.condition),then:e.then_block.map(N),else:e.else_block?.map?e.else_block.map(N):[]}};if(e instanceof E)return{op:"repeat",fields:{mode:e.mode,condition:e.condition?A(e.condition):null,body:e.body.map(N)}};if(e&&e.raw)return e.raw;throw new Error(`Unsupported statement in IR: ${e?.constructor?.name??typeof e}`)}function P(e){return{name:e.name,type:e.type,value:{type:e.type,value:null},isPublic:e.isPublic,isPrivate:e.isPrivate}}function g(e){return{name:e.name,strict:e.strict,parameters:e.params,returnType:e.return_type,code:e.body.statements.map(N),isPublic:e.isPublic,isPrivate:e.isPrivate}}class b{constructor(e,t,s,i){this.tokens=e,this.i=0,this.version=t,this.sprite=s,this.instance=i}static fromTokens(e,t,s,i){return new b(e,t,s,i)}peek(){return this.tokens[this.i]||null}advance(){const e=this.peek();return this.i++,e}match(...e){const t=this.peek();return t&&e.includes(t.type)?(this.advance(),t):null}match_value(...e){const t=this.peek();return t&&e.includes(t.value)?(this.advance(),t):null}expect(e){const t=this.peek();if(!t||t.type!==e)throw new Error(`Expected ${e}, got ${t?t.type:"EOF"}`);return this.advance()}parse_program(){const e=[],t=[],s=[],i=[];for(;this.peek();){const n=this.peek();if(["global","public","private","var","const"].includes(n.value)){const s=n.value,i=this.parse_var_decl(s);"global"===s?e.push(i):t.push(i);continue}"AT_EVENT"!==n.type?"function"!==n.value&&"strict"!==n.value?this.advance():s.push(this.parse_function()):i.push(this.parse_event_handler())}return new n(this.version,this.sprite,this.instance,e,t,s,i)}parse_var_decl(e){["global","public","private","var","const"].includes(e)&&this.advance(),this.peek()&&"var"===this.peek().value&&this.advance();const t=this.expect("IDENT").value;let s="*";if(this.match("COLON")){const e=this.peek();e&&"IDENT"===e.type?s=this.expect("IDENT").value:e&&"OP"===e.type&&"*"===e.value&&(s=this.advance().value)}for(;this.peek()&&"SEMICOLON"!==this.peek().type;)this.advance();return this.match("SEMICOLON"),"global"===e?new a(t,s,"global",!0,!1):"public"===e?new a(t,s,"sprite",!0,!1):new a(t,s,"sprite",!1,!0)}parse_event_handler(){const e=this.advance().value.slice(1);let t=null,s=[];if("receive"===e.toLowerCase()){if(this.peek()&&"IDENT"===this.peek().type)for(t=[];this.peek()&&"IDENT"===this.peek().type;)t.push(this.advance().value),this.match("COMMA")}else if(this.match("LPAREN"))s=this.parse_param_list(),this.expect("RPAREN");else for(;this.peek()&&"IDENT"===this.peek().type;)s.push(this.advance().value),this.match("COMMA");this.expect("LBRACE");const i=this.parse_block();return this.expect("RBRACE"),new p(e,t,s,i)}parse_param_list(){const e=[];for(;this.peek()&&"RPAREN"!==this.peek().type;){const t=this.peek();if("IDENT"===t.type){if(e.push(this.advance().value),this.match("COLON")){const e=this.peek();(e&&"IDENT"===e.type||e&&"OP"===e.type&&"*"===e.value)&&this.advance()}}else"OP"===t.type&&t.value,this.advance();this.match("COMMA")}return e}parse_function(){let e=!1;"strict"===this.peek().value&&(e=!0,this.advance()),this.expect("IDENT");const t=this.expect("IDENT").value;this.expect("LPAREN");const s=this.parse_param_list();this.expect("RPAREN");let i="*";if(this.match("COLON")){const e=this.peek();e&&"IDENT"===e.type?i=this.expect("IDENT").value:e&&"OP"===e.type&&"*"===e.value&&(i=this.advance().value)}this.expect("LBRACE");const n=this.parse_block();return this.expect("RBRACE"),new u(t,e,s,i,!0,!1,n)}parse_block(){const e=[];for(;this.peek()&&"RBRACE"!==this.peek().type;){const t=this.parse_statement();t&&e.push(t),this.match("SEMICOLON")}return e}parse_statement(){const e=this.peek();if(!e)return null;if("Broadcast"===e.value)return this.parse_broadcast(!1);if("BroadcastAndWait"===e.value)return this.parse_broadcast(!0);if("call"===e.value)return this.parse_call();if("if"===e.value)return this.parse_if();if("repeat"===e.value)return this.parse_repeat();if("forever"===e.value)return this.parse_forever();if("while"===e.value)return this.parse_while();if("wait"===e.value)return this.parse_wait();if("return"===e.value)return this.parse_return();if("IDENT"===e.type){const e=this.tokens[this.i+1]||null;return e&&"OP"===e.type&&["=","+=","-=","*=","/=","++","--"].includes(e.value)?this.parse_raw_expression_statement():e&&"LPAREN"===e.type?this.parse_function_call():this.parse_raw_expression_statement()}return this.advance(),null}parse_broadcast(e){this.advance();const t=this.expect("IDENT");return new c(t.value,e)}parse_if(){this.advance(),this.peek()&&"not"===this.peek().value&&this.advance(),this.expect("LPAREN");const e=this.parse_raw_condition();let t;this.expect("RPAREN"),this.match("LBRACE")?(t=this.parse_block(),this.expect("RBRACE")):t=[this.parse_statement()];let s=null;return this.peek()&&"else"===this.peek().value&&(this.advance(),this.match("LBRACE")?(s=this.parse_block(),this.expect("RBRACE")):s=this.peek()&&"if"===this.peek().value?[this.parse_if()]:[this.parse_statement()]),new m(e,t,s)}parse_raw_condition(){const e=this.i;let t=0,s=!1;for(;this.peek();){const e=this.peek();if("RPAREN"===e.type&&0===t)break;if("LPAREN"===e.type&&t++,"RPAREN"===e.type&&t--,"LBRACKET"===e.type&&t++,"RBRACKET"===e.type&&t--,"COMMA"===e.type&&0===t)break;this.advance(),s=!0}const i=this.tokens.slice(e,this.i).map(e=>e.value).join("");return new f(s?i:"")}parse_repeat(){this.advance();let e="times",t=null;this.match_value("until")?(e="until",this.expect("LPAREN"),t=this.parse_raw_condition(),this.expect("RPAREN")):this.match_value("while")?(e="while",this.expect("LPAREN"),t=this.parse_raw_condition(),this.expect("RPAREN")):this.match("LPAREN")&&(t=this.parse_raw_condition(),this.expect("RPAREN")),this.expect("LBRACE");const s=this.parse_block();return this.expect("RBRACE"),new E(t,s,e)}parse_forever(){this.advance(),this.expect("LBRACE");const e=this.parse_block();return this.expect("RBRACE"),new E(null,e,"forever")}parse_while(){this.advance(),this.expect("LPAREN");const e=this.parse_raw_condition();this.expect("RPAREN"),this.expect("LBRACE");const t=this.parse_block();return this.expect("RBRACE"),new E(e,t,"while")}parse_wait(){if(this.advance(),this.peek()&&"until"===this.peek().value){this.advance(),this.expect("LPAREN");const e=this.parse_raw_condition();return this.expect("RPAREN"),new _({op:"waitUntil",condition:e})}if(this.match("LPAREN")){const e=this.parse_raw_condition();return this.expect("RPAREN"),new _({op:"wait",value:e})}return new _({op:"wait"})}parse_return(){this.advance();let e=null;return this.peek()&&"SEMICOLON"!==this.peek().type&&"RBRACE"!==this.peek().type&&(e=this.parse_raw_condition()),new _({op:"return",value:e})}parse_call(){if(this.advance(),this.peek()&&"AT_EVENT"===this.peek().type){const e=this.advance().value.slice(1);return new h(e)}const e=this.expect("IDENT").value;let t=[];return this.match("LPAREN")&&(t=this.parse_arguments(),this.expect("RPAREN")),new o(e,t)}parse_member_call(){const e=this.advance();if("this"===e.value){this.expect("DOT");const e=this.expect("IDENT").value;if(this.peek()&&"LPAREN"===this.peek().type){this.advance();const t=this.parse_arguments();return this.expect("RPAREN"),new l(this.instance,e,t)}return new l(this.instance,e,[])}if("IDENT"===e.type&&this.peek()&&"LBRACKET"===this.peek().type){this.advance();const t=this.parse_expression();return this.expect("RBRACKET"),new y("[]",new w(e.value),t)}return new w(e.value)}parse_function_call(){const e=this.advance().value;if("say"===e){let e=[];return this.match("LPAREN")&&(e=this.parse_arguments(),this.expect("RPAREN")),new l(this.instance,"say",e)}let t=[];return this.match("LPAREN")&&(t=this.parse_arguments(),this.expect("RPAREN")),new o(e,t)}parse_arguments(){const e=[];for(;this.peek()&&"RPAREN"!==this.peek().type;)e.push(this.parse_expression()),this.match("COMMA");return e}parse_raw_expression_statement(){const e=this.i,t=this.parse_expression(),s=this.peek();return s&&"SEMICOLON"===s.type&&this.advance(),new _({start:e,expr:t,text:this.tokens.slice(e,this.i).map(e=>e.value).join("")})}parse_expression(){try{return this.parse_assignment()}catch(e){const t=this.i;let s=0,i=0,n=0;for(;this.peek();){const e=this.peek();if("COMMA"===e.type&&0===s&&0===i&&0===n)break;if("SEMICOLON"===e.type&&0===s&&0===i&&0===n)break;if("RPAREN"===e.type&&0===s&&0===i&&0===n)break;if("RBRACE"===e.type&&0===s&&0===i&&0===n)break;"LPAREN"===e.type?s++:"RPAREN"===e.type?s=Math.max(0,s-1):"LBRACKET"===e.type?i++:"RBRACKET"===e.type?i=Math.max(0,i-1):"LBRACE"===e.type?n++:"RBRACE"===e.type&&(n=Math.max(0,n-1)),this.advance()}const a=this.tokens.slice(t,this.i).map(e=>e.value).join("").trim();if(!a)throw e;return new f(a)}}parse_assignment(){let e=this.parse_logical_or();if(this.peek()&&"OP"===this.peek().type&&["=","+=","-=","*=","/="].includes(this.peek().value)){const t=this.advance().value,s=this.parse_assignment();return new v(e,new y(t,e,s))}return e}parse_logical_or(){let e=this.parse_logical_and();for(;this.peek()&&"OP"===this.peek().type&&"||"===this.peek().value;){const t=this.advance().value;e=new y(t,e,this.parse_logical_and())}return e}parse_logical_and(){let e=this.parse_equality();for(;this.peek()&&"OP"===this.peek().type&&"&&"===this.peek().value;){const t=this.advance().value;e=new y(t,e,this.parse_equality())}return e}parse_equality(){let e=this.parse_relational();for(;this.peek()&&"OP"===this.peek().type&&["==","!="].includes(this.peek().value);){const t=this.advance().value;e=new y(t,e,this.parse_relational())}return e}parse_relational(){let e=this.parse_additive();for(;this.peek()&&"OP"===this.peek().type&&["<",">","<=",">="].includes(this.peek().value);){const t=this.advance().value;e=new y(t,e,this.parse_additive())}return e}parse_additive(){let e=this.parse_multiplicative();for(;this.peek()&&"OP"===this.peek().type&&["+","-"].includes(this.peek().value);){const t=this.advance().value;e=new y(t,e,this.parse_multiplicative())}return e}parse_multiplicative(){let e=this.parse_unary();for(;this.peek()&&"OP"===this.peek().type&&["*","/"].includes(this.peek().value);){const t=this.advance().value;e=new y(t,e,this.parse_unary())}return e}parse_unary(){if(this.peek()&&"OP"===this.peek().type&&["!","-","+"].includes(this.peek().value)){const e=this.advance().value;return new R(e,this.parse_unary())}return this.parse_postfix()}parse_postfix(){let e=this.parse_primary();for(;this.peek()&&"OP"===this.peek().type&&["++","--"].includes(this.peek().value);){const t=this.advance().value;e=new R(t,e)}return e}parse_primary(){const e=this.peek();if(!e)throw new Error("Unexpected end of expression.");if("STRING"===e.type)return this.advance(),new x("String",e.value.replace(/^"|"$/g,""));if("NUMBER"===e.type)return this.advance(),new x("Number",parseFloat(e.value));if("IDENT"===e.type){const e=this.advance().value;if(this.peek()&&"LPAREN"===this.peek().type){this.advance();const t=[];for(;this.peek()&&"RPAREN"!==this.peek().type;)t.push(this.parse_expression()),this.match("COMMA");return this.expect("RPAREN"),new o(e,t)}if(this.peek()&&"DOT"===this.peek().type){this.advance();const t=this.expect("IDENT").value;let s=[];if(this.peek()&&"LPAREN"===this.peek().type){for(this.advance();this.peek()&&"RPAREN"!==this.peek().type;)s.push(this.parse_expression()),this.match("COMMA");this.expect("RPAREN")}return new l(e,t,s)}if(this.peek()&&"LBRACKET"===this.peek().type){this.advance();const t=this.parse_expression();return this.expect("RBRACKET"),new y("[]",new w(e),t)}if(this.peek()&&"OP"===this.peek().type&&["=","+=","-=","*=","/="].includes(this.peek().value)){const t=this.advance().value,s=this.parse_expression();return new v(new w(e),new y(t,new w(e),s))}return new w(e)}if("LPAREN"===e.type){this.advance();const e=this.parse_expression();return this.expect("RPAREN"),e}if("LBRACKET"===e.type){this.advance();const e=this.parse_expression();return this.expect("RBRACKET"),new y("[]",new w("dict"),e)}throw new Error(`Unsupported token in expression: ${e.type} ${e.value}`)}}function O(e,t,i,a){let r;try{r=JSON.stringify(function(e,t,i){if("string"!=typeof e)throw new TypeError("PaintScript source must be a string.");const a=e.split(/\r?\n/),[r,p]=function(e){if(e.length<2)throw new Error("File missing metadata header.");const t=e[0].trim(),s=e[1].trim();if(!t.startsWith("#PaintScript"))throw new Error("Missing #PaintScript metadata.");if(!s.startsWith("#Sprite"))throw new Error("Missing #Sprite metadata.");const i=t.slice(12).trim(),n=s.slice(7).trim();if(!i)throw new Error("Missing PaintScript version metadata.");if(!n)throw new Error("Missing sprite name metadata.");return[i,n]}(a);if(i!==p)throw new Error(`Instance name '${i}' does not match sprite metadata '${p}'.`);const c=function(e){const t=[];let i=0;for(;i<e.length;){let n=!1;for(const[a,r]of s){r.lastIndex=i;const s=r.exec(e);if(!s)continue;n=!0;const p=s[0];if("SKIP"===a||"NEWLINE"===a){i=r.lastIndex;break}if("MISMATCH"===a)throw new SyntaxError(`Unexpected character: ${p}`);t.push({type:a,value:p}),i=r.lastIndex;break}if(!n)throw new SyntaxError(`Unexpected character at position ${i}`)}return t}(function(e){const t=[];let s=!1;for(const i of e){let e=i;if(s){const t=e.indexOf("*/");if(-1===t)continue;e=e.slice(t+2),s=!1}const n=e.indexOf("/*");if(-1!==n){const t=e.indexOf("*/",n+2);-1!==t?e=e.slice(0,n)+e.slice(t+2):(e=e.slice(0,n),s=!0)}const a=e.indexOf("//");-1!==a&&(e=e.slice(0,a)),""!==e.trim()&&t.push(e)}return t}(a.slice(2)).join("\n"));return function(e){if(!(e instanceof n))throw new Error("Expected a Program AST when generating IR.");const t={};for(const s of e.globals)t[s.name]=P(s);const s={};for(const t of e.vars)s[t.name]=P(t);const i={};for(const t of e.functions)i[t.name]=g(t);const a={};for(const t of e.events){const e=t.name?t.name[0].toUpperCase()+t.name.slice(1).toLowerCase():t.name;a[e]??=[],a[e].push(t.body.map(N))}return{version:e.version,globals:{variables:t,functions:{}},name:e.sprite,instance:e.instance,variables:s,functions:i,events:a}}(new b(c,r,t,i).parse_program())}(i,e,t))}catch(e){r="!Error! Failed to compile PaintScript source ("+a+"): "+e}return r}})(),compilePaintScript=t.default})();
+var compilePaintScript;
+(function () {
+  const modules = {
+"lexer": function(module, exports, require) {
+"use strict";
+// lexer.ts
+// Compile to a json ir that gets linked then interpreted by a vm
+// This file compiles a single file at a time.
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.lex = lex;
+function isDigit(c) {
+    return c >= "0" && c <= "9";
+}
+function isAlpha(c) {
+    return ((c >= "a" && c <= "z") ||
+        (c >= "A" && c <= "Z") ||
+        c === "_");
+}
+function isWhitespace(c) {
+    return c === " " ||
+        c === "\t" ||
+        c === "\n" ||
+        c === "\r";
+}
+function isNewline(c) {
+    return c === "\n";
+}
+function makeToken(token) {
+    return token;
+}
+function lex(source) {
+    var _a;
+    const tokens = [];
+    let i = 0;
+    let line = 1;
+    let column = 1;
+    let terminated = true;
+    while (i < source.length) {
+        const c = source[i];
+        // Skip whitespace
+        if (c === "\n") {
+            line++;
+            column = 1;
+            i++;
+            continue;
+        }
+        if (c === " " || c === "\t" || c === "\r") {
+            i++;
+            column++;
+            continue;
+        }
+        // Single line comments
+        if (c === "/" &&
+            source[i + 1] === "/") {
+            while (i < source.length &&
+                source[i] !== "\n") {
+                i++;
+                column++;
+            }
+            continue;
+        }
+        // Multi-line comments
+        if (c === "/" &&
+            source[i + 1] === "*") {
+            i += 2;
+            column += 2;
+            while (i < source.length &&
+                !(source[i] === "*" && source[i + 1] === "/")) {
+                if (source[i] === "\n") {
+                    line++;
+                    column = 1;
+                }
+                else {
+                    column++;
+                }
+                i++;
+            }
+            if (i >= source.length) {
+                throw new Error("Unterminated multi-line comment");
+            }
+            i += 2;
+            column += 2;
+            continue;
+        }
+        const operator = [
+            "==", "!=", "<=", ">=", "&&", "||",
+            "++", "--", "+=", "-=", "*=", "/=",
+            "!", "+", "-", "*", "/", "=", "<", ">"
+        ].find(value => source.startsWith(value, i));
+        if (operator) {
+            tokens.push({
+                type: "OP",
+                value: operator,
+                line,
+                column,
+                position: i
+            });
+            i += operator.length;
+            column += operator.length;
+            continue;
+        }
+        // PaintScript options like version and current sprite.
+        if (c === "#") {
+            const startLine = line;
+            const startColumn = column;
+            const startPosition = i;
+            i++;
+            column++;
+            // Key
+            let value = "";
+            while (i < source.length &&
+                !isWhitespace(source[i])) {
+                value += source[i];
+                i++;
+                column++;
+            }
+            tokens.push({
+                type: "OPTION",
+                value,
+                line: startLine,
+                column: startColumn,
+                position: startPosition
+            });
+            // Value
+            value = "";
+            // Skip empty space
+            while (i < source.length &&
+                (source[i] === " " || source[i] === "\t")) {
+                i++;
+                column++;
+            }
+            const startLine2 = line;
+            const startColumn2 = column;
+            const startPosition2 = i;
+            while (i < source.length &&
+                !isNewline(source[i])) {
+                value += source[i];
+                i++;
+                column++;
+            }
+            tokens.push({
+                type: "IDENT",
+                value,
+                line: startLine2,
+                column: startColumn2,
+                position: startPosition2
+            });
+            continue;
+        }
+        // Event names
+        if (c === "@") {
+            const startLine = line;
+            const startColumn = column;
+            const startPosition = i;
+            i++;
+            column++;
+            let name = "";
+            while (i < source.length &&
+                (isAlpha(source[i]) || isDigit(source[i]))) {
+                name += source[i];
+                i++;
+                column++;
+            }
+            tokens.push({
+                type: "EVENT",
+                value: name,
+                line: startLine,
+                column: startColumn,
+                position: startPosition
+            });
+            continue;
+        }
+        // Strings
+        if (c === '"' || c === "'") {
+            const startLine = line;
+            const startColumn = column;
+            const startPosition = i;
+            terminated = false;
+            const quote = c;
+            i++;
+            column++;
+            let value = "";
+            while (i < source.length) {
+                const current = source[i];
+                if (current === "\\") {
+                    i++;
+                    column++;
+                    if (i >= source.length)
+                        throw new Error(`Invalid escape sequence at line ${line}, column ${column}`);
+                    value += source[i];
+                    i++;
+                    column++;
+                    continue;
+                }
+                if (current === quote) {
+                    terminated = true;
+                    i++;
+                    column++;
+                    break;
+                }
+                if (current === "\n") {
+                    line++;
+                    column = 1;
+                }
+                else {
+                    column++;
+                }
+                value += current;
+                i++;
+            }
+            tokens.push({
+                type: "STRING",
+                value,
+                line: startLine,
+                column: startColumn,
+                position: startPosition
+            });
+            continue;
+        }
+        // Numbers
+        if (isDigit(c)) {
+            const startLine = line;
+            const startColumn = column;
+            const startPosition = i;
+            let value = "";
+            while (i < source.length && isDigit(source[i])) {
+                value += source[i];
+                i++;
+                column++;
+            }
+            if (source[i] === "." && isDigit((_a = source[i + 1]) !== null && _a !== void 0 ? _a : "")) {
+                value += source[i];
+                i++;
+                column++;
+                while (i < source.length && isDigit(source[i])) {
+                    value += source[i];
+                    i++;
+                    column++;
+                }
+            }
+            tokens.push({
+                type: "NUMBER",
+                value: parseFloat(value),
+                line: startLine,
+                column: startColumn,
+                position: startPosition
+            });
+            continue;
+        }
+        // Identifiers
+        if (isAlpha(c)) {
+            const startLine = line;
+            const startColumn = column;
+            const startPosition = i;
+            let value = "";
+            while (i < source.length &&
+                (isAlpha(source[i]) || isDigit(source[i]))) {
+                value += source[i];
+                i++;
+                column++;
+            }
+            // Parse keywords
+            switch (value) {
+                case "var":
+                    tokens.push({
+                        type: "VAR",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "const":
+                    tokens.push({
+                        type: "CONST",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "function":
+                    tokens.push({
+                        type: "FUNCTION",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "return":
+                    tokens.push({
+                        type: "RETURN",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "class":
+                    tokens.push({
+                        type: "CLASSDEF",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "empty":
+                    tokens.push({
+                        type: "empty",
+                        value: null,
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                // Modifiers
+                case "public":
+                    tokens.push({
+                        type: "MODIFIER",
+                        value: "public",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "private":
+                    tokens.push({
+                        type: "MODIFIER",
+                        value: "private",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "global":
+                    tokens.push({
+                        type: "MODIFIER",
+                        value: "global",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                case "strict":
+                    tokens.push({
+                        type: "MODIFIER",
+                        value: "strict",
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+                    break;
+                // Identifier
+                default:
+                    tokens.push({
+                        type: "IDENT",
+                        value,
+                        line: startLine,
+                        column: startColumn,
+                        position: startPosition
+                    });
+            }
+            continue;
+        }
+        // Single-character symbols
+        switch (c) {
+            case "(":
+                tokens.push({
+                    type: "LPAREN",
+                    value: "(",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case ")":
+                tokens.push({
+                    type: "RPAREN",
+                    value: ")",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case "{":
+                tokens.push({
+                    type: "LBRACE",
+                    value: "{",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case "}":
+                tokens.push({
+                    type: "RBRACE",
+                    value: "}",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case "[":
+                tokens.push({
+                    type: "LBRACKET",
+                    value: "[",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case "]":
+                tokens.push({
+                    type: "RBRACKET",
+                    value: "]",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case ":":
+                tokens.push({
+                    type: "COLON",
+                    value: ":",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case ";":
+                tokens.push({
+                    type: "SEMICOLON",
+                    value: ";",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case ",":
+                tokens.push({
+                    type: "COMMA",
+                    value: ",",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            case ".":
+                tokens.push({
+                    type: "DOT",
+                    value: ".",
+                    line,
+                    column,
+                    position: i
+                });
+                break;
+            default:
+                throw new Error(`Unexpected character '${c}' at line ${line}, column ${column}`);
+        }
+        i++;
+        column++;
+    }
+    if (!terminated) {
+        throw new Error(`Unterminated string literal`);
+    }
+    tokens.push({
+        type: "EOF",
+        line,
+        column,
+        position: i
+    });
+    return tokens;
+}
+
+},
+"parser": function(module, exports, require) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.parse = parse;
+function parse(tokens) {
+    let i = 0;
+    function current() {
+        var _a;
+        return (_a = tokens[i]) !== null && _a !== void 0 ? _a : tokens[tokens.length - 1];
+    }
+    function advance() {
+        const token = current();
+        if (token.type !== "EOF")
+            i++;
+        return token;
+    }
+    function expect(type) {
+        const token = current();
+        if (token.type !== type) {
+            throw new Error(`Expected ${type}, got ${token.type} at line ${token.line}, column ${token.column}`);
+        }
+        advance();
+        return token;
+    }
+    function matchType(...types) {
+        if (!types.includes(current().type))
+            return undefined;
+        return advance();
+    }
+    function matchValue(...values) {
+        const token = current();
+        if (!("value" in token) || typeof token.value !== "string" || !values.includes(token.value))
+            return undefined;
+        return advance();
+    }
+    function isValue(value) {
+        const token = current();
+        return "value" in token && token.value === value;
+    }
+    function fail(message) {
+        const token = current();
+        throw new Error(`${message} at line ${token.line}, column ${token.column}`);
+    }
+    const options = [];
+    while (current().type === "OPTION") {
+        const key = expect("OPTION");
+        const value = expect("IDENT");
+        options.push({ name: key.value, value: value.value.trim() });
+    }
+    const declarations = [];
+    while (current().type !== "EOF") {
+        if (current().type === "EVENT") {
+            declarations.push(parseEvent());
+            continue;
+        }
+        const modifiers = parseModifiers();
+        if (current().type === "FUNCTION") {
+            declarations.push(parseFunction(modifiers));
+        }
+        else if (current().type === "VAR" || current().type === "CONST") {
+            declarations.push(parseVariable(modifiers));
+        }
+        else {
+            fail("Expected an event, function, or variable declaration");
+        }
+    }
+    return {
+        type: "Program",
+        options,
+        declarations
+    };
+    function parseModifiers() {
+        const modifiers = [];
+        while (current().type === "MODIFIER") {
+            const modifier = advance();
+            if ("value" in modifier && typeof modifier.value === "string") {
+                modifiers.push(modifier.value);
+            }
+        }
+        return modifiers;
+    }
+    function parseEvent() {
+        var _a;
+        const event = expect("EVENT");
+        const name = canonicalEventName(event.value);
+        if (!name)
+            fail(`Not a valid event '${event.value}'`);
+        const params = [];
+        const filters = [];
+        if (matchType("LPAREN")) {
+            const hasTypedParams = current().type === "IDENT" &&
+                ((_a = tokens[i + 1]) === null || _a === void 0 ? void 0 : _a.type) === "COLON";
+            if (hasTypedParams) {
+                while (current().type !== "RPAREN" && current().type !== "EOF") {
+                    params.push(parseParameter(false));
+                    if (!matchType("COMMA"))
+                        break;
+                }
+            }
+            else {
+                while (current().type !== "RPAREN" && current().type !== "EOF") {
+                    filters.push(parseExpression());
+                    if (!matchType("COMMA"))
+                        break;
+                }
+            }
+            expect("RPAREN");
+        }
+        else {
+            while (current().type === "IDENT") {
+                filters.push(parsePostfix());
+                if (!matchType("COMMA"))
+                    break;
+            }
+        }
+        if (params.length > 0 && filters.length > 0) {
+            fail("An event cannot have both parameters and filters");
+        }
+        if (params.length > 0 && !eventAllowsParams(name)) {
+            fail(`Event '${name}' does not support parameters`);
+        }
+        if (filters.length > 0 && !eventAllowsFilters(name)) {
+            fail(`Event '${name}' does not support filters`);
+        }
+        const body = parseBlock();
+        return {
+            type: "EventHandler",
+            name,
+            params,
+            filters,
+            body
+        };
+    }
+    function canonicalEventName(name) {
+        const names = {
+            start: "Start",
+            receive: "receive",
+            onclick: "OnClick",
+            click: "OnClick",
+            keydown: "KeyDown",
+            keyup: "KeyUp",
+            mousedown: "MouseDown",
+            mouseup: "MouseUp",
+            mouseover: "MouseOver",
+            mouseout: "MouseOut",
+            whensoundplay: "WhenSoundPlay",
+            whensoundstop: "WhenSoundStop",
+            whennetrequestsent: "WhenNetRequestSent",
+            whennetrequestrespond: "WhenNetRequestRespond",
+            refresh: "Refresh"
+        };
+        return names[name.toLowerCase()];
+    }
+    function eventAllowsParams(name) {
+        return ["KeyDown", "KeyUp", "MouseDown", "MouseUp", "MouseOver", "MouseOut"].includes(name);
+    }
+    function eventAllowsFilters(name) {
+        return ["receive", "KeyDown", "KeyUp", "MouseOver", "MouseOut", "WhenSoundPlay", "WhenSoundStop"].includes(name);
+    }
+    function parseFunction(modifiers = []) {
+        expect("FUNCTION");
+        const name = expect("IDENT").value;
+        const params = parseParameters();
+        const returnType = parseOptionalReturnType();
+        const body = parseBlock();
+        matchType("SEMICOLON");
+        return {
+            type: "FunctionDeclaration",
+            name,
+            returnType,
+            modifiers,
+            params,
+            body
+        };
+    }
+    function parseFunctionLiteral(modifiers = []) {
+        expect("FUNCTION");
+        const params = parseParameters();
+        const returnType = parseOptionalReturnType();
+        const body = parseBlock();
+        return { type: "FunctionLiteral", returnType, modifiers, params, body };
+    }
+    function parseParameters() {
+        expect("LPAREN");
+        const params = [];
+        while (current().type !== "RPAREN" && current().type !== "EOF") {
+            params.push(parseParameter());
+            if (!matchType("COMMA"))
+                break;
+        }
+        expect("RPAREN");
+        return params;
+    }
+    function parseParameter(canAssign = true) {
+        const name = expect("IDENT").value;
+        let paramType = "*";
+        let defaultValue;
+        if (matchType("COLON"))
+            paramType = parseType();
+        if (consumeOperator("=")) {
+            if (!canAssign)
+                fail("Event parameters cannot have default values");
+            defaultValue = parseExpression();
+        }
+        return { name, paramType, defaultValue };
+    }
+    function parseOptionalReturnType() {
+        if (!matchType("COLON"))
+            return "*";
+        return parseType();
+    }
+    function parseType() {
+        if (consumeOperator("*"))
+            return "*";
+        return expect("IDENT").value;
+    }
+    function parseVariable(modifiers = [], requireTerminator = true) {
+        const declaration = advance();
+        if (declaration.type === "CONST")
+            modifiers = [...modifiers, "const"];
+        const name = expect("IDENT").value;
+        let varType = "*";
+        if (matchType("COLON"))
+            varType = parseType();
+        let value = { type: "empty", value: null };
+        if (consumeOperator("="))
+            value = parseExpression();
+        else if (declaration.type === "CONST")
+            fail("A const declaration requires an initial value");
+        if (requireTerminator)
+            consumeTerminator();
+        return { type: "VariableDeclaration", name, varType, value, modifiers };
+    }
+    function parseBlock() {
+        expect("LBRACE");
+        const body = [];
+        while (current().type !== "RBRACE" && current().type !== "EOF") {
+            const statement = parseStatement();
+            body.push(statement);
+            if (statement.type === "RepeatStatement" &&
+                statement.mode === "forever" &&
+                current().type !== "RBRACE") {
+                fail("'forever' must be the final instruction in its scope");
+            }
+        }
+        expect("RBRACE");
+        return body;
+    }
+    function parseBody() {
+        if (matchValue("then")) {
+            return current().type === "LBRACE" ? parseBlock() : [parseStatement()];
+        }
+        return current().type === "LBRACE" ? parseBlock() : [parseStatement()];
+    }
+    function parseStatement() {
+        const token = current();
+        if (token.type === "VAR" || token.type === "CONST")
+            return parseVariable();
+        if (token.type === "FUNCTION")
+            return parseFunction();
+        if (token.type === "MODIFIER") {
+            const modifiers = parseModifiers();
+            if (current().type === "FUNCTION")
+                return parseFunction(modifiers);
+            fail("Modifiers can only be used on declarations");
+        }
+        if (token.type === "RETURN")
+            return parseReturn();
+        if (token.type === "IDENT") {
+            if (isValue("if"))
+                return parseIf();
+            if (isValue("repeat"))
+                return parseRepeat();
+            if (isValue("forever"))
+                return parseForever();
+            if (isValue("while"))
+                return parseWhile();
+            if (isValue("for"))
+                return parseFor();
+            if (isValue("wait"))
+                return parseWait();
+            if (isValue("Broadcast"))
+                return parseBroadcast(false);
+            if (isValue("BroadcastAndWait"))
+                return parseBroadcast(true);
+        }
+        return parseExpressionStatement();
+    }
+    function parseIf() {
+        advance();
+        const negate = !!matchValue("not");
+        expect("LPAREN");
+        let condition = parseExpression();
+        expect("RPAREN");
+        if (negate)
+            condition = { type: "UnaryExpression", operator: "!", expression: condition, prefix: true };
+        const then = parseBody();
+        const elseIf = [];
+        let elseBody;
+        while (matchValue("else")) {
+            if (isValue("if")) {
+                const nested = parseIf();
+                elseIf.push({ condition: nested.condition, body: nested.then }, ...nested.elseIf);
+                elseBody = nested.else;
+                if (elseBody)
+                    break;
+            }
+            else {
+                elseBody = parseBody();
+                break;
+            }
+        }
+        return { type: "IfStatement", condition, then, elseIf, else: elseBody };
+    }
+    function parseRepeat() {
+        advance();
+        let mode = "times";
+        let value;
+        let condition;
+        if (matchValue("until")) {
+            mode = "until";
+            expect("LPAREN");
+            condition = parseExpression();
+            expect("RPAREN");
+        }
+        else if (matchValue("while")) {
+            mode = "while";
+            expect("LPAREN");
+            condition = parseExpression();
+            expect("RPAREN");
+        }
+        else if (matchType("LPAREN")) {
+            value = parseExpression();
+            expect("RPAREN");
+        }
+        else {
+            fail("Expected repeat count or 'until' condition");
+        }
+        return { type: "RepeatStatement", mode, value, condition, body: parseBlock() };
+    }
+    function parseForever() {
+        advance();
+        return { type: "RepeatStatement", mode: "forever", body: parseBlock() };
+    }
+    function parseWhile() {
+        advance();
+        expect("LPAREN");
+        const condition = parseExpression();
+        expect("RPAREN");
+        return { type: "RepeatStatement", mode: "while", condition, body: parseBlock() };
+    }
+    function parseFor() {
+        advance();
+        expect("LPAREN");
+        let initialization = null;
+        if (current().type === "VAR" || current().type === "CONST") {
+            initialization = parseVariable([], false);
+        }
+        else if (current().type !== "SEMICOLON") {
+            initialization = parseExpression();
+        }
+        expect("SEMICOLON");
+        const condition = current().type === "SEMICOLON" ? null : parseExpression();
+        expect("SEMICOLON");
+        const update = current().type === "RPAREN" ? null : parseExpression();
+        expect("RPAREN");
+        return { type: "ForStatement", initialization, condition, update, body: parseBlock() };
+    }
+    function parseWait() {
+        advance();
+        if (matchValue("until")) {
+            expect("LPAREN");
+            const condition = parseExpression();
+            expect("RPAREN");
+            consumeTerminator();
+            return { type: "WaitStatement", mode: "until", condition };
+        }
+        let duration;
+        let unit;
+        if (matchType("LPAREN")) {
+            if (current().type !== "RPAREN") {
+                duration = parseExpression();
+                if (matchType("COMMA"))
+                    unit = parseExpression();
+            }
+            expect("RPAREN");
+        }
+        consumeTerminator();
+        return { type: "WaitStatement", mode: "duration", duration, unit };
+    }
+    function parseBroadcast(wait) {
+        advance();
+        const message = expect("IDENT").value;
+        consumeTerminator();
+        return { type: "BroadcastStatement", message, wait };
+    }
+    function parseReturn() {
+        advance();
+        let value;
+        if (current().type !== "SEMICOLON" &&
+            current().type !== "RBRACE" &&
+            current().type !== "EOF" &&
+            current().line === tokens[i - 1].line) {
+            value = parseExpression();
+        }
+        consumeTerminator();
+        return { type: "ReturnStatement", value };
+    }
+    function parseExpressionStatement() {
+        const expression = parseExpression();
+        consumeTerminator();
+        return { type: "ExpressionStatement", expression };
+    }
+    function consumeTerminator() {
+        if (matchType("SEMICOLON"))
+            return;
+        if (current().type === "RBRACE" || current().type === "EOF")
+            return;
+        if (current().line > tokens[i - 1].line)
+            return;
+        fail("Expected ';' or a line break");
+    }
+    function parseExpression() {
+        return parseAssignment();
+    }
+    function parseAssignment() {
+        const target = parseLogicalOr();
+        const operator = consumeOperator("=", "+=", "-=", "*=", "/=");
+        if (operator) {
+            const value = parseAssignment();
+            return { type: "AssignmentExpression", target, operator, value };
+        }
+        return target;
+    }
+    function parseLogicalOr() {
+        let expression = parseLogicalAnd();
+        while (consumeOperator("||")) {
+            expression = binary("||", expression, parseLogicalAnd());
+        }
+        return expression;
+    }
+    function parseLogicalAnd() {
+        let expression = parseEquality();
+        while (consumeOperator("&&")) {
+            expression = binary("&&", expression, parseEquality());
+        }
+        return expression;
+    }
+    function parseEquality() {
+        let expression = parseRelational();
+        while (true) {
+            const operator = consumeOperator("==", "!=");
+            if (!operator)
+                break;
+            expression = binary(operator, expression, parseRelational());
+        }
+        return expression;
+    }
+    function parseRelational() {
+        let expression = parseAddition();
+        while (true) {
+            const operator = consumeOperator("<", ">", "<=", ">=");
+            if (!operator)
+                break;
+            expression = binary(operator, expression, parseAddition());
+        }
+        if (isValue("is")) {
+            advance();
+            const negate = !!matchValue("not");
+            const typeName = expect("IDENT").value;
+            let bindingName;
+            if (current().type === "IDENT") {
+                bindingName = expect("IDENT").value;
+            }
+            const test = {
+                type: "TypeTestExpression",
+                expression,
+                typeName,
+                bindingName
+            };
+            return negate
+                ? { type: "UnaryExpression", operator: "!", expression: test, prefix: true }
+                : test;
+        }
+        return expression;
+    }
+    function parseAddition() {
+        let expression = parseMultiplication();
+        while (true) {
+            const operator = consumeOperator("+", "-");
+            if (!operator)
+                break;
+            expression = binary(operator, expression, parseMultiplication());
+        }
+        return expression;
+    }
+    function parseMultiplication() {
+        let expression = parseUnary();
+        while (true) {
+            const operator = consumeOperator("*", "/");
+            if (!operator)
+                break;
+            expression = binary(operator, expression, parseUnary());
+        }
+        return expression;
+    }
+    function parseUnary() {
+        const operator = consumeOperator("!", "-", "+");
+        if (operator) {
+            return { type: "UnaryExpression", operator, expression: parseUnary(), prefix: true };
+        }
+        if (matchValue("not")) {
+            return { type: "UnaryExpression", operator: "!", expression: parseUnary(), prefix: true };
+        }
+        return parsePostfix();
+    }
+    function parsePostfix() {
+        let expression = parsePrimary();
+        while (true) {
+            if (matchType("DOT")) {
+                expression = {
+                    type: "MemberExpression",
+                    target: expression,
+                    name: expect("IDENT").value
+                };
+                continue;
+            }
+            if (matchType("LBRACKET")) {
+                const index = parseExpression();
+                expect("RBRACKET");
+                expression = { type: "IndexExpression", target: expression, index };
+                continue;
+            }
+            if (matchType("LPAREN")) {
+                const args = [];
+                while (current().type !== "RPAREN" && current().type !== "EOF") {
+                    args.push(parseExpression());
+                    if (!matchType("COMMA"))
+                        break;
+                }
+                expect("RPAREN");
+                if (expression.type === "Identifier") {
+                    expression = { type: "CallExpression", name: expression.name, args };
+                }
+                else if (expression.type === "MemberExpression") {
+                    expression = {
+                        type: "MemberCallExpression",
+                        target: expression.target,
+                        name: expression.name,
+                        args
+                    };
+                }
+                else {
+                    fail("Only named functions and members can be called");
+                }
+                continue;
+            }
+            const operator = consumeOperator("++", "--");
+            if (operator) {
+                expression = {
+                    type: "UnaryExpression",
+                    operator,
+                    expression,
+                    prefix: false
+                };
+                continue;
+            }
+            break;
+        }
+        return expression;
+    }
+    function parsePrimary() {
+        const token = current();
+        if (token.type === "NUMBER") {
+            advance();
+            return { type: "NumberLiteral", value: token.value };
+        }
+        if (token.type === "STRING") {
+            advance();
+            return { type: "StringLiteral", value: token.value };
+        }
+        if (token.type === "empty") {
+            advance();
+            return { type: "empty", value: null };
+        }
+        if (token.type === "LPAREN") {
+            advance();
+            const expression = parseExpression();
+            expect("RPAREN");
+            return expression;
+        }
+        if (token.type === "LBRACE")
+            return parseObjectLiteral();
+        if (token.type === "FUNCTION")
+            return parseFunctionLiteral();
+        if (token.type === "MODIFIER") {
+            const modifiers = parseModifiers();
+            if (current().type === "FUNCTION")
+                return parseFunctionLiteral(modifiers);
+            fail("A modifier here must precede a function literal");
+        }
+        if (token.type === "IDENT") {
+            advance();
+            if (token.value === "call") {
+                const event = expect("EVENT");
+                const name = canonicalEventName(event.value);
+                if (!name)
+                    fail(`Not a valid event '${event.value}'`);
+                const args = parseOptionalCallArguments();
+                return {
+                    type: "EventCallExpression",
+                    name: name === "Refresh" ? "refresh" : name,
+                    args
+                };
+            }
+            if (token.value === "true" || token.value === "false") {
+                return { type: "BooleanLiteral", value: token.value === "true" };
+            }
+            if (token.value === "null")
+                return { type: "empty", value: null };
+            return { type: "Identifier", name: token.value };
+        }
+        fail(`Unexpected token ${token.type}`);
+    }
+    function parseOptionalCallArguments() {
+        if (!matchType("LPAREN"))
+            return [];
+        const args = [];
+        while (current().type !== "RPAREN" && current().type !== "EOF") {
+            args.push(parseExpression());
+            if (!matchType("COMMA"))
+                break;
+        }
+        expect("RPAREN");
+        return args;
+    }
+    function parseObjectLiteral() {
+        expect("LBRACE");
+        const properties = [];
+        while (current().type !== "RBRACE" && current().type !== "EOF") {
+            const key = current().type === "STRING"
+                ? advance().value
+                : expect("IDENT").value;
+            expect("COLON");
+            properties.push({ name: key, value: parseExpression() });
+            if (!matchType("COMMA"))
+                break;
+        }
+        expect("RBRACE");
+        return { type: "ObjectLiteral", properties };
+    }
+    function consumeOperator(...operators) {
+        const token = current();
+        if (token.type !== "OP" || !operators.includes(token.value))
+            return undefined;
+        advance();
+        return token.value;
+    }
+    function binary(operator, left, right) {
+        return { type: "BinaryExpression", operator, left, right };
+    }
+}
+
+},
+"compiler": function(module, exports, require) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.compilePaintScript = compilePaintScript;
+const lexer_1 = require("./lexer");
+const parser_1 = require("./parser");
+function literal(type, value) {
+    return { kind: "literal", type, value };
+}
+function memberName(instanceName, method) {
+    return {
+        kind: "member",
+        args: [literal("String", instanceName), literal("String", method)]
+    };
+}
+function expressionToIR(expression, instanceName) {
+    switch (expression.type) {
+        case "NumberLiteral":
+            return literal("Number", expression.value);
+        case "StringLiteral":
+            return literal("String", expression.value);
+        case "BooleanLiteral":
+            return literal("Boolean", expression.value);
+        case "empty":
+            return literal("*", null);
+        case "Identifier":
+            return expression.name === "this"
+                ? { kind: "this" }
+                : { kind: "var", name: expression.name };
+        case "BinaryExpression":
+            return {
+                kind: "binary",
+                op: expression.operator,
+                left: expressionToIR(expression.left, instanceName),
+                right: expressionToIR(expression.right, instanceName)
+            };
+        case "UnaryExpression":
+            return {
+                kind: "unary",
+                op: expression.operator,
+                expr: expressionToIR(expression.expression, instanceName),
+                prefix: expression.prefix
+            };
+        case "TypeTestExpression":
+            return {
+                kind: "expression",
+                op: "is",
+                args: [
+                    expressionToIR(expression.expression, instanceName),
+                    { kind: "type", value: expression.typeName }
+                ]
+            };
+        case "AssignmentExpression":
+            return {
+                kind: "assignment",
+                op: expression.operator,
+                target: expressionToIR(expression.target, instanceName),
+                value: expressionToIR(expression.value, instanceName)
+            };
+        case "EventCallExpression":
+            return {
+                kind: "event_call",
+                name: expression.name,
+                args: expression.args.map(argument => expressionToIR(argument, instanceName))
+            };
+        case "CallExpression":
+            return {
+                kind: "call",
+                name: expression.name,
+                args: expression.args.map(argument => expressionToIR(argument, instanceName))
+            };
+        case "MemberExpression":
+            return {
+                kind: "property",
+                target: expressionToIR(expression.target, instanceName),
+                name: expression.name
+            };
+        case "IndexExpression":
+            return {
+                kind: "index",
+                target: expressionToIR(expression.target, instanceName),
+                index: expressionToIR(expression.index, instanceName)
+            };
+        case "MemberCallExpression":
+            return {
+                kind: "member",
+                target: expression.target.type === "Identifier" && expression.target.name === "this"
+                    ? instanceName
+                    : expressionToIR(expression.target, instanceName),
+                method: expression.name,
+                args: expression.args.map(argument => expressionToIR(argument, instanceName))
+            };
+        case "ObjectLiteral": {
+            const properties = {};
+            for (const property of expression.properties) {
+                properties[property.name] = expressionToIR(property.value, instanceName);
+            }
+            return { kind: "object", properties };
+        }
+        case "FunctionLiteral":
+            return {
+                kind: "function",
+                parameters: expression.params.map(parameter => ({
+                    name: parameter.name,
+                    type: parameter.paramType
+                })),
+                returnType: expression.returnType,
+                code: expression.body.map(statement => statementToIR(statement, instanceName, new Set()))
+            };
+    }
+}
+function toCallInstruction(name, args, instanceName) {
+    return {
+        op: "call",
+        fields: {
+            name,
+            args: args.map(argument => expressionToIR(argument, instanceName))
+        }
+    };
+}
+function variableMetadata(variable, instanceName) {
+    return {
+        name: variable.name,
+        type: variable.varType,
+        value: expressionToIR(variable.value, instanceName),
+        isPublic: variable.modifiers.includes("public"),
+        isPrivate: variable.modifiers.includes("private"),
+        isConst: variable.modifiers.includes("const")
+    };
+}
+function typeBinding(statement, instanceName) {
+    if (statement.type !== "IfStatement" ||
+        statement.condition.type !== "TypeTestExpression" ||
+        !statement.condition.bindingName) {
+        return [];
+    }
+    return [{
+            op: "var",
+            fields: {
+                name: statement.condition.bindingName,
+                type: statement.condition.typeName,
+                value: {
+                    kind: "cast",
+                    type: statement.condition.typeName,
+                    value: expressionToIR(statement.condition.expression, instanceName)
+                }
+            }
+        }];
+}
+function statementToIR(statement, instanceName, functionNames) {
+    var _a;
+    switch (statement.type) {
+        case "VariableDeclaration":
+            return {
+                op: "var",
+                fields: {
+                    name: statement.name,
+                    type: statement.varType,
+                    value: expressionToIR(statement.value, instanceName),
+                    isConst: statement.modifiers.includes("const")
+                }
+            };
+        case "FunctionDeclaration":
+            return {
+                op: "function",
+                fields: functionMetadata(statement, instanceName, functionNames)
+            };
+        case "IfStatement":
+            return {
+                op: "if",
+                fields: {
+                    condition: expressionToIR(statement.condition, instanceName),
+                    then: [
+                        ...typeBinding(statement, instanceName),
+                        ...statement.then.map(child => statementToIR(child, instanceName, functionNames))
+                    ],
+                    else_if: statement.elseIf.map(branch => ({
+                        condition: expressionToIR(branch.condition, instanceName),
+                        code: branch.body.map(child => statementToIR(child, instanceName, functionNames))
+                    })),
+                    else: ((_a = statement.else) !== null && _a !== void 0 ? _a : []).map(child => statementToIR(child, instanceName, functionNames))
+                }
+            };
+        case "RepeatStatement":
+            return {
+                op: "repeat",
+                fields: {
+                    mode: statement.mode,
+                    value: statement.value
+                        ? expressionToIR(statement.value, instanceName)
+                        : null,
+                    condition: statement.condition
+                        ? expressionToIR(statement.condition, instanceName)
+                        : null,
+                    body: statement.body.map(child => statementToIR(child, instanceName, functionNames))
+                }
+            };
+        case "ForStatement":
+            return {
+                op: "for",
+                fields: {
+                    initialization: statement.initialization === null
+                        ? null
+                        : statement.initialization.type === "VariableDeclaration"
+                            ? statementToIR(statement.initialization, instanceName, functionNames)
+                            : expressionToIR(statement.initialization, instanceName),
+                    condition: statement.condition
+                        ? expressionToIR(statement.condition, instanceName)
+                        : null,
+                    update: statement.update
+                        ? expressionToIR(statement.update, instanceName)
+                        : null,
+                    body: statement.body.map(child => statementToIR(child, instanceName, functionNames))
+                }
+            };
+        case "WaitStatement":
+            return statement.mode === "until"
+                ? {
+                    op: "wait_until",
+                    fields: { condition: expressionToIR(statement.condition, instanceName) }
+                }
+                : {
+                    op: "wait",
+                    fields: {
+                        duration: statement.duration
+                            ? expressionToIR(statement.duration, instanceName)
+                            : null,
+                        unit: statement.unit
+                            ? expressionToIR(statement.unit, instanceName)
+                            : null
+                    }
+                };
+        case "BroadcastStatement":
+            return {
+                op: statement.wait ? "broadcastAndWait" : "broadcast",
+                fields: { message: statement.message }
+            };
+        case "ReturnStatement":
+            return {
+                op: "return",
+                fields: {
+                    value: statement.value
+                        ? expressionToIR(statement.value, instanceName)
+                        : null
+                }
+            };
+        case "ExpressionStatement": {
+            const expression = statement.expression;
+            if (expression.type === "EventCallExpression") {
+                return {
+                    op: "event_call",
+                    fields: {
+                        name: expression.name,
+                        args: expression.args.map(argument => expressionToIR(argument, instanceName))
+                    }
+                };
+            }
+            if (expression.type === "AssignmentExpression") {
+                return {
+                    op: "assign",
+                    fields: {
+                        target: expressionToIR(expression.target, instanceName),
+                        operator: expression.operator,
+                        value: expressionToIR(expression.value, instanceName)
+                    }
+                };
+            }
+            if (expression.type === "CallExpression") {
+                if (functionNames.has(expression.name) ||
+                    ["wait", "negative", "positive", "MessageExists"].includes(expression.name)) {
+                    return toCallInstruction(expression.name, expression.args, instanceName);
+                }
+                return toCallInstruction(memberName(instanceName, expression.name), expression.args, instanceName);
+            }
+            if (expression.type === "MemberCallExpression") {
+                const name = expression.target.type === "Identifier" && expression.target.name === "this"
+                    ? memberName(instanceName, expression.name)
+                    : {
+                        kind: "member",
+                        target: expressionToIR(expression.target, instanceName),
+                        method: expression.name
+                    };
+                return toCallInstruction(name, expression.args, instanceName);
+            }
+            return {
+                op: "expression",
+                fields: { value: expressionToIR(expression, instanceName) }
+            };
+        }
+    }
+}
+function functionMetadata(func, instanceName, functionNames) {
+    return {
+        name: func.name,
+        strict: func.modifiers.includes("strict"),
+        parameters: func.params.map(parameter => ({
+            name: parameter.name,
+            type: parameter.paramType,
+            defaultValue: parameter.defaultValue
+                ? expressionToIR(parameter.defaultValue, instanceName)
+                : null
+        })),
+        returnType: func.returnType,
+        code: func.body.map(statement => statementToIR(statement, instanceName, functionNames)),
+        isPublic: func.modifiers.includes("public"),
+        isPrivate: func.modifiers.includes("private")
+    };
+}
+function eventName(event) {
+    return event.name;
+}
+function compileProgram(program, spriteName, instanceName) {
+    var _a;
+    var _b, _c;
+    const declarations = program.declarations;
+    const functions = declarations.filter((declaration) => declaration.type === "FunctionDeclaration");
+    const functionNames = new Set(functions.map(func => func.name));
+    const globalVariables = {};
+    const globalFunctions = {};
+    const variables = {};
+    const compiledFunctions = {};
+    const events = {};
+    for (const declaration of declarations) {
+        if (declaration.type === "VariableDeclaration") {
+            const output = variableMetadata(declaration, instanceName);
+            if (declaration.modifiers.includes("global")) {
+                globalVariables[declaration.name] = output;
+            }
+            else {
+                variables[declaration.name] = output;
+            }
+        }
+        else if (declaration.type === "FunctionDeclaration") {
+            const output = functionMetadata(declaration, instanceName, functionNames);
+            if (declaration.modifiers.includes("global")) {
+                globalFunctions[declaration.name] = output;
+            }
+            else {
+                compiledFunctions[declaration.name] = output;
+            }
+        }
+        else {
+            const key = eventName(declaration);
+            (_b = events[key]) !== null && _b !== void 0 ? _b : (events[key] = []);
+            events[key].push({
+                params: declaration.params.map(parameter => ({
+                    name: parameter.name,
+                    type: parameter.paramType,
+                    defaultValue: parameter.defaultValue
+                        ? expressionToIR(parameter.defaultValue, instanceName)
+                        : null
+                })),
+                filters: declaration.filters.map(filter => expressionToIR(filter, instanceName)),
+                code: declaration.body.map(statement => statementToIR(statement, instanceName, functionNames))
+            });
+        }
+    }
+    return {
+        version: (_c = (_a = program.options.find(option => option.name === "PaintScript")) === null || _a === void 0 ? void 0 : _a.value) !== null && _c !== void 0 ? _c : "0.1",
+        globals: { variables: globalVariables, functions: globalFunctions },
+        name: spriteName,
+        instance: instanceName,
+        variables,
+        functions: compiledFunctions,
+        events
+    };
+}
+function compilePaintScript(spriteName, instanceName, source, filename = "script.pxs") {
+    var _a;
+    try {
+        const program = (0, parser_1.parse)((0, lexer_1.lex)(source));
+        const declaredInstance = (_a = program.options.find(option => option.name === "Sprite")) === null || _a === void 0 ? void 0 : _a.value.trim();
+        if (!declaredInstance)
+            throw new Error("Missing #Sprite metadata.");
+        if (declaredInstance !== instanceName) {
+            throw new Error(`Instance name '${instanceName}' does not match sprite metadata '${declaredInstance}'.`);
+        }
+        if (!program.options.some(option => option.name === "PaintScript")) {
+            throw new Error("Missing #PaintScript metadata.");
+        }
+        return JSON.stringify(compileProgram(program, spriteName, instanceName));
+    }
+    catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        return `!Error! Failed to compile PaintScript source (${filename}): ${message}`;
+    }
+}
+
+}
+  };
+  const cache = {};
+  function load(name) {
+    name = name.replace(/^\.\//, '').replace(/\.js$/, '');
+    if (cache[name]) return cache[name].exports;
+    const module = { exports: {} };
+    cache[name] = module;
+    modules[name](module, module.exports, load);
+    return module.exports;
+  }
+  compilePaintScript = load('compiler').compilePaintScript;
+})();

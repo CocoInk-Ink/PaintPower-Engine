@@ -40,9 +40,10 @@ public class PaintScriptCompiler
             ["0.1"] = new()
             {
                 // Latest of this minor version
-                ["latest"] = "1",
+                ["latest"] = "2",
                 ["0"] = ResourceKit.Other.Paths.Compilers.PaintScriptCompiler.p0_1_0,
                 ["1"] = ResourceKit.Other.Paths.Compilers.PaintScriptCompiler.p0_1_1,
+                ["2"] = ResourceKit.Other.Paths.Compilers.PaintScriptCompiler.p0_1_2,
             }
         };
 
