@@ -1,19 +1,48 @@
 <Window xmlns="https://github.com/avaloniaui"
-		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-		x:Class="PaintPower.FirstLaunchWindow">
-	<StackPanel>
-		<TextBlock Text="Welcome to PaintPower!" />
-		<TextBlock Text="Enjoy your experience!" />
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PaintPower.FirstLaunchWindow"
+        Width="500"
+        Height="400"
+        Title="Welcome to PaintPower">
 
-		<TextBlock Text="Select your language" />
-		<ComboBox>
-			<ComboBoxItem Content="English" />
-			<ComboBoxItem Content="Spanish" />
-		</ComboBox>
+    <StackPanel Margin="30"
+                Spacing="15"
+                VerticalAlignment="Center">
 
-		<TextBlock Text="Click 'Proceed' to continue" />
-		<Button Content="Proceed" Click="Proceed_Button_Click" />
+        <TextBlock Text="Welcome to PaintPower!"
+                   FontSize="24"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center" />
 
-		<TextBlock Text="After clicking 'Proceed', the app will unpack it's things and prepare for use." />
-	</StackPanel>
+        <TextBlock Text="Thank you for choosing PaintPower. Let's get everything set up."
+                   TextAlignment="Center"
+                   TextWrapping="Wrap" />
+
+        <Separator />
+
+        <TextBlock Text="Select your language"
+                   FontWeight="SemiBold" />
+
+        <ComboBox SelectedIndex="0">
+            <ComboBoxItem Content="English" />
+            <ComboBoxItem Content="Spanish" />
+        </ComboBox>
+
+        <Separator />
+
+        <TextBlock Text="Click 'Proceed' to continue."
+                   TextWrapping="Wrap" />
+
+        <Button Content="Proceed"
+                HorizontalAlignment="Center"
+                Padding="20,8"
+                Click="Proceed_Button_Click" />
+
+        <TextBlock Text="After clicking 'Proceed', the app will unpack it's things and prepare for use."
+                   FontSize="12"
+                   Opacity="0.7"
+                   TextWrapping="Wrap"
+                   TextAlignment="Center" />
+
+    </StackPanel>
 </Window>
