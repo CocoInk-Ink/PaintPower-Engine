@@ -567,32 +567,21 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
     public void Undo(object? a, RoutedEventArgs? b) => Undo();
     public void Redo(object? a, RoutedEventArgs? b) => Redo();
 
-    // For some reason instead of filling, it just stretches kinda.
-    // So I made it loop until it hit the bounds (I noticed it stopped stretching after hitting the bounds).
-    // Still does not work :(
     public void OnFitCanvas(object? sender, RoutedEventArgs e)
     {
-        double oldW;
-        double oldH;
+        var bounds = CanvasArea.Bounds;
+        var border = CanvasArea.BorderThickness;
+        var availableWidth = bounds.Width - border.Left - border.Right;
+        var availableHeight = bounds.Height - border.Top - border.Bottom;
 
-        bool fit() => oldW == CanvasWidth && oldH == CanvasHeight;
+        if (!double.IsFinite(availableWidth) ||
+            !double.IsFinite(availableHeight) ||
+            availableWidth <= 0 ||
+            availableHeight <= 0)
+            return;
 
-        oldW = CanvasWidth;
-        oldH = CanvasHeight;
-        CanvasWidth = CanvasArea.Bounds.Width;
-        CanvasHeight = CanvasArea.Bounds.Height;
-
-        while (!fit())
-        {
-            Log.QuickLog("Not fit.");
-
-            oldW = CanvasWidth;
-            oldH = CanvasHeight;
-            CanvasWidth = CanvasArea.Bounds.Width;
-            CanvasHeight = CanvasArea.Bounds.Height;
-        }
-
-        Log.QuickLog("Fit.");
+        CanvasWidth = availableWidth;
+        CanvasHeight = availableHeight;
     }
 
     private void BuildInitialFrames()
