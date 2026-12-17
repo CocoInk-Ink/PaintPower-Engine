@@ -23,39 +23,19 @@
 						ResizeBehavior="PreviousAndNext"
 						ResizeDirection="Columns" />
 
-					<Grid
+					<ContentControl
+						x:Name="EditorHost"
 						Grid.Column="2"
 						HorizontalAlignment="Stretch"
 						VerticalAlignment="Stretch"
-						RowDefinitions="50,*">
-
-						<Border Grid.Row="0" Background="#7E8B96">
-							<TabStrip
-								x:Name="EditorTabs"
-								x:CompileBindings="False"
-								SelectionChanged="TabStrip_SelectionChanged">
-								<TabStripItem x:Name="PaintTab">Paint</TabStripItem>
-								<TabStripItem x:Name="ScriptTab">Script/Text</TabStripItem>
-								<TabStripItem x:Name="AnimationTab">AnimationTab</TabStripItem>
-								<TabStripItem x:Name="SoundTab">Audio</TabStripItem>
-								<TabStripItem x:Name="VideoTab">Video</TabStripItem>
-
-								<Button
-									Width="30"
-									Height="30"
-									Click="ToggleProperties_Click"
-									Content="&lt;" />
-							</TabStrip>
-						</Border>
-
-						<ContentControl
-							x:Name="EditorHost"
-							Grid.Row="1"
-							HorizontalAlignment="Stretch"
-							VerticalAlignment="Stretch"
-							x:CompileBindings="False" />
-					</Grid>
+						x:CompileBindings="False" />
 				</Grid>
+
+				<Button
+					Width="30"
+					Height="30"
+					Click="ToggleProperties_Click"
+					Content="&lt;" />
 
 				<!--  Collapsible Properties  -->
 

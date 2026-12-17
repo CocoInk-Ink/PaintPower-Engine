@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<style>
+			.sprite {
+				background-color: gray;
+				color: white;
+				border-radius: 5px;
+				border: 3px solid rgb(82, 171, 230);
+			}
+
+			.sprite.selected {
+				border-color: white;
+			}
+		</style>
+	</head>
+	<body>
+		<h2>Sprites:</h2>
+		<div id="sprites" style="display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+		gap: 10px;">
+			<div class="sprite"></div>
+		</div>
+
+		<script>
+			function spawn() {
+				const sprites = document.getElementById("sprites");
+			}
+		</script>
+	</body>
+</html>

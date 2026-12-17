@@ -102,7 +102,6 @@ public partial class SpriteEditorView : SpriteEditor
                 return;
         }
 
-        SetEditorTab(tabIndex);
         var editor = _editorManager.GetEditorFromFileType(fullPath);
         OpenEditor(editor, fullPath);
 
@@ -145,38 +144,6 @@ public partial class SpriteEditorView : SpriteEditor
         Explorer.TranslateGUI();
     }
 
-    private async void TabStrip_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (_restoringEditorTab || sender is not TabStrip tabStrip)
-            return;
-
-        int selectedIndex = tabStrip.SelectedIndex;
-        if (selectedIndex < 0 || selectedIndex == _activeEditorTabIndex)
-            return;
-
-        if (Editor != null)
-        {
-            if (_switchPromptOpen || !await ConfirmEditorSwitchAsync())
-            {
-                RestoreEditorTab();
-                return;
-            }
-        }
-
-        _activeEditorTabIndex = selectedIndex;
-        if (path == null)
-            return;
-
-        string relative = Path.GetRelativePath(_workspace.ItemsDir, path);
-        Log.QuickLog($"Relative Path: {relative}");
-
-        var editor = CreateEditorForTab(selectedIndex, relative);
-        if (editor != null)
-            OpenEditor(editor, path);
-        else
-            CloseEditor();
-    }
-
     private async Task<bool> ConfirmEditorSwitchAsync()
     {
         var owner = MainWindow.window;
@@ -193,24 +160,6 @@ public partial class SpriteEditorView : SpriteEditor
         {
             _switchPromptOpen = false;
         }
-    }
-
-    private void RestoreEditorTab()
-    {
-        if (_activeEditorTabIndex < 0)
-            return;
-
-        _restoringEditorTab = true;
-        EditorTabs.SelectedIndex = _activeEditorTabIndex;
-        _restoringEditorTab = false;
-    }
-
-    private void SetEditorTab(int index)
-    {
-        _restoringEditorTab = true;
-        EditorTabs.SelectedIndex = index;
-        _activeEditorTabIndex = index;
-        _restoringEditorTab = false;
     }
 
     private static int GetEditorTabIndex(string fullPath)
