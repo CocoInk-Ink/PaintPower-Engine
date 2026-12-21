@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using PaintPower_VM.VM;
 using Toolbox;
@@ -19,6 +20,7 @@ public partial class StageAreaPart : TranslatableControl
 	private readonly Dictionary<string, Sprite> _sprites = new();
 	private readonly VmRuntime vmRuntime;
 	private bool isRunning;
+	internal List<string> keysDown;
 
 	public enum StageMode
 	{
@@ -26,6 +28,20 @@ public partial class StageAreaPart : TranslatableControl
 		Loading,
 		ReadyToPlay,
 		Playing
+	}
+
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		base.OnKeyDown(e);
+
+		keysDown.Add(e.Key.ToString());
+	}
+
+	protected override void OnKeyUp(KeyEventArgs e)
+	{
+		base.OnKeyUp(e);
+
+		keysDown.Remove(e.Key.ToString());
 	}
 
 	private void StartRuntime()

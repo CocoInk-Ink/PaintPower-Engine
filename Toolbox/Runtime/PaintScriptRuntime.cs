@@ -16,6 +16,7 @@ using Toolbox.Plumbing;
 using Toolbox.Sessions;
 using Toolbox.Time;
 using Toolbox.Display.Sprites;
+using Avalonia.Input;
 
 namespace Toolbox.Runtime;
 
@@ -117,11 +118,13 @@ public class PaintProjectRuntime
 		InvokeRuntime("Start");
 	}
 
-	public RuntimeState Tick()
+	public RuntimeState Tick(List<string> keysDown)
 	{
+		InvokeRuntime("SetKeysDown", keysDown);
+		// InvokeRuntime("SetPositions"); // Update backend after frontend updates
 		InvokeRuntime("Tick");
 
-		var result = InvokeRuntime("getCurrentState").ToString();
+		var result = InvokeRuntime("getCurrentState").ToString(); // Update frontend after backend updates
 		var json = JsonSerializer.Deserialize<RuntimeState>(result);
 
 		if (json == null) throw new Exception("Invalid null return!");

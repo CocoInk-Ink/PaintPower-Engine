@@ -35,7 +35,7 @@ public class VmRuntime
 		{
 			Interval = TimeSpan.FromMilliseconds(16)
 		};
-		_runtimeTimer.Tick += (_, _) => stage.UpdateProjectState(runtime.Tick());
+		_runtimeTimer.Tick += (_, _) => stage.UpdateProjectState(runtime.Tick(stage.keysDown));
 	}
 
 	public void Start()
