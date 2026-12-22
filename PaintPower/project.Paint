@@ -1,0 +1,5 @@
+project {
+	name "My project"
+	id "5"
+	creator "Nino"
+}
