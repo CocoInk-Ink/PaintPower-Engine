@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/AppState.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 namespace PaintPower;
 
 public static class AppState

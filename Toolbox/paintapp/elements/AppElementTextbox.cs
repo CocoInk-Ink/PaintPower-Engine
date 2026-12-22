@@ -1,7 +1,6 @@
 /*
-    Toolbox/paintapp/elements/AppTextbox.cs
+    Toolbox/paintapp/elements/AppElementTextbox.cs
     Copyright (c) 2026 CocoInk Software.
-
 
     The xPaint Project, PaintPower Engine/Toolbox.
 */

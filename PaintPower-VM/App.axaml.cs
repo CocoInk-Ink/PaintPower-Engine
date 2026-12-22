@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/App.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;

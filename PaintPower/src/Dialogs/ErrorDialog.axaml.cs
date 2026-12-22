@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Dialogs/ErrorDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;

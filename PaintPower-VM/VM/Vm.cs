@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Vm.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // PaintPower-VM/Vm/Vm.cs
 
 using System;

@@ -1,4 +1,11 @@
-﻿// PaintPower/src/FileEditors/EditorTypes.cs
+/*
+    PaintPower/src/FileEditors/EditorTypes.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+// PaintPower/src/FileEditors/EditorTypes.cs
 
 using System;
 using System.Collections.Generic;

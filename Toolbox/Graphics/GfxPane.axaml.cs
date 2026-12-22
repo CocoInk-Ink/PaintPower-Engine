@@ -1,3 +1,10 @@
+/*
+    Toolbox/Graphics/GfxPane.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;

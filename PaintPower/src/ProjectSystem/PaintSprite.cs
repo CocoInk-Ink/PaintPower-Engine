@@ -1,4 +1,11 @@
-﻿using Toolbox.Display.DisplayIntegration;
+/*
+    PaintPower/src/ProjectSystem/PaintSprite.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Toolbox.Display.DisplayIntegration;
 using Toolbox.Logging;
 using Toolbox.Display.Sprites;
 using Toolbox.Graphics;

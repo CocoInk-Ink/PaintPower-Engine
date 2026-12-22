@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Runtime/primitives/Primitives.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using System;
 using System.Collections.Generic;
 using Toolbox.Display.DisplayIntegration;

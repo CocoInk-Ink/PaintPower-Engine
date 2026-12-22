@@ -1,12 +1,8 @@
 /*
-	Toolbox/Plumbing/ResourceKit.cs
-	The xPaint Project, PaintPower Engine/Toolbox.
-	Copyright (c) 2026 CocoInk Software.
+    Toolbox/Plumbing/ResourceKit.cs
+    Copyright (c) 2026 CocoInk Software.
 
-	The xPaint Project, PaintPower Engine/Toolbox.
-
-	This stores the references to various resources within the application.
-	If you want to change the resources, check ResourceManifest.cs.
+    The xPaint Project, PaintPower Engine/Toolbox.
 */
 
 using System;

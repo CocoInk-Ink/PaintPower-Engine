@@ -1,4 +1,11 @@
-﻿using Avalonia.Media;
+/*
+    PaintPower/src/FileEditors/Tools/ScriptEditorTools/RainbowBracketColorizer.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using System.Collections.Generic;

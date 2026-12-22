@@ -1,3 +1,10 @@
+/*
+    Toolbox/Display/Sprites/Sprite.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 // Sprite.cs
 
 using System;

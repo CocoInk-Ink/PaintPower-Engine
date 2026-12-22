@@ -1,3 +1,10 @@
+/*
+    Assets/Resources/NullToBoolConverter.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Assets.
+*/
+
 // NullToBoolConverter.cs
 
 using Avalonia;

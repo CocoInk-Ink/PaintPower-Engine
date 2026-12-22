@@ -1,4 +1,11 @@
-﻿using Toolbox;
+/*
+    PaintPower-VM/VmPanel/VmPanel.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
+using Toolbox;
 using Toolbox.Accessibility.Translation;
 using Toolbox.Logging;
 

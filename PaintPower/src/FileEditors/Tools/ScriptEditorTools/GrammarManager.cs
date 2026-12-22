@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/FileEditors/Tools/ScriptEditorTools/GrammarManager.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System.IO;
 using TextMateSharp.Grammars;
 

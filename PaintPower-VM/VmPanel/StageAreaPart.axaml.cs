@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VmPanel/StageAreaPart.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using System;
 using System.Collections.Generic;
 using System.Text.Json;

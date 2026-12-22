@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VmPanel/LoadingBar.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using Avalonia;
 using Avalonia.Controls;
 

@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VmPanel/Stage.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using System.Drawing;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;

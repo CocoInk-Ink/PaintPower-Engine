@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Processing/memory/Memory.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // Memory.cs
 using System;
 using System.Collections.Generic;

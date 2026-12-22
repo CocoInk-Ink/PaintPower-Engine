@@ -1,4 +1,11 @@
-﻿// AnimationEditor.axaml.cs
+/*
+    PaintPower/src/FileEditors/AnimationEditor.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+// AnimationEditor.axaml.cs
 
 using System;
 using System.Collections.Generic;

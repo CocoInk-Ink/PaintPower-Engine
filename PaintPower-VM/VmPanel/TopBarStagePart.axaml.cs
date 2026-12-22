@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VmPanel/TopBarStagePart.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using System;
 using Avalonia.Controls;
 using Toolbox;

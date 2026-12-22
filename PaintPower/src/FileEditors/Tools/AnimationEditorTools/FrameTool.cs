@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/FileEditors/Tools/AnimationEditorTools/FrameTool.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;

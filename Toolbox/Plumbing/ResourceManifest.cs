@@ -1,10 +1,8 @@
 /*
-	Toolbox/Plumbing/ResourceManifest.cs
-	The xPaint Project, PaintPower Engine/Toolbox.
-	Copyright (c) 2026 CocoInk Software.
+    Toolbox/Plumbing/ResourceManifest.cs
+    Copyright (c) 2026 CocoInk Software.
 
-	This file contains the manifest of resources available to the application.
-	Modify this file to add or remove resources.
+    The xPaint Project, PaintPower Engine/Toolbox.
 */
 
 namespace Toolbox.Plumbing;

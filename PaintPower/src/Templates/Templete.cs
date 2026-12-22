@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Templates/Templete.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 namespace PaintPower.Templates;
 public class Template
 {

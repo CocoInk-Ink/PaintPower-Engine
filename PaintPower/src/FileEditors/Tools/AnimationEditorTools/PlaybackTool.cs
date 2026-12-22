@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/FileEditors/Tools/AnimationEditorTools/PlaybackTool.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System;
 using Avalonia.Threading;
 

@@ -1,3 +1,10 @@
+/*
+    Toolbox/Display/Sprites/Skin.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 // Skin.cs
 
 using System;

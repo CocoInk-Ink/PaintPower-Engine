@@ -1,4 +1,11 @@
-﻿using System;
+/*
+    PaintPower/src/FileEditors/ScriptEditor.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;

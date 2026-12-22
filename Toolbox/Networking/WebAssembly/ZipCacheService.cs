@@ -1,3 +1,10 @@
+/*
+    Toolbox/Networking/WebAssembly/ZipCacheService.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 // ZipCacheService.cs
 
 // Use for in the browser only

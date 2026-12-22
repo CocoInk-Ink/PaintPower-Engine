@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Processing/memory/MemoryItem.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // MemoryItem.cs
 
 using System;

@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Processing/memory/Variables/Variable.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // Variable.cs
 
 using System;

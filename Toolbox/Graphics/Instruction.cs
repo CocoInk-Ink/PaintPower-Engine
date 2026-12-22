@@ -1,3 +1,10 @@
+/*
+    Toolbox/Graphics/Instruction.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 using Avalonia.Media;
 
 namespace Toolbox.Graphics

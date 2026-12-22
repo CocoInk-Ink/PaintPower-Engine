@@ -1,8 +1,8 @@
 /*
-	Toolbox/paintapp/elements/AppPart.cs
-	Copyright (c) 2026 CocoInk Software.
+    Toolbox/paintapp/elements/AppElement.cs
+    Copyright (c) 2026 CocoInk Software.
 
-	The xPaint Project, PaintPower Engine/Toolbox.
+    The xPaint Project, PaintPower Engine/Toolbox.
 */
 
 using System;

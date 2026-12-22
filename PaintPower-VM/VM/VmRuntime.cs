@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/VmRuntime.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using System;
 using Avalonia.Threading;
 using PaintPower_VM.VMPanel;

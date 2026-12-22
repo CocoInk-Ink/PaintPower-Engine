@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Processing/memory/MemorySlot.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // MemorySlot.cs
 
 using System;

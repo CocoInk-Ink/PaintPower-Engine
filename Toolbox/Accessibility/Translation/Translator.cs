@@ -1,4 +1,11 @@
-﻿using System;
+/*
+    Toolbox/Accessibility/Translation/Translator.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;

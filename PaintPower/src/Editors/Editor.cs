@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Editors/Editor.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;

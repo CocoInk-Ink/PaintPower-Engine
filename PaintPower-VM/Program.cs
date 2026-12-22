@@ -1,4 +1,11 @@
-﻿using Avalonia;
+/*
+    PaintPower-VM/Program.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
+using Avalonia;
 using Avalonia.Diagnostics;
 using System;
 using Toolbox;

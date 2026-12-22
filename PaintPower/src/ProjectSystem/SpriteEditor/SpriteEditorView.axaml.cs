@@ -1,4 +1,11 @@
-﻿using System;
+/*
+    PaintPower/src/ProjectSystem/SpriteEditor/SpriteEditorView.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;

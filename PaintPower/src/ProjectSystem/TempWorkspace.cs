@@ -1,4 +1,11 @@
-﻿using System;
+/*
+    PaintPower/src/ProjectSystem/TempWorkspace.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
 using System.IO;
 using Toolbox.Sessions;
 

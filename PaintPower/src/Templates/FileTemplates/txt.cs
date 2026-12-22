@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Templates/FileTemplates/txt.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 namespace PaintPower.Templates.FileTemplates;
 
 public class Txt : FileTemplate

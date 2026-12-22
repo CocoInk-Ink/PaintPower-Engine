@@ -1,4 +1,11 @@
-﻿// A class for a cached timer.
+/*
+    Toolbox/Time/CachedTimer.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
+// A class for a cached timer.
 
 using System;
 

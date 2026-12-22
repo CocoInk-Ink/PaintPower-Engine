@@ -1,4 +1,11 @@
-﻿using Avalonia;
+/*
+    PaintPower/src/FileEditors/Tools/PaintEditorTools/Checkerboard.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 

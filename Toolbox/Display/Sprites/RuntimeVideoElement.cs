@@ -1,3 +1,10 @@
+/*
+    Toolbox/Display/Sprites/RuntimeVideoElement.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 // RuntimeVideoElement.cs
 
 namespace Toolbox.Display.Sprites

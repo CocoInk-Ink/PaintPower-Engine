@@ -1,4 +1,11 @@
-﻿/*
+/*
+    Toolbox/Networking/Routes.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
+/*
     File containing routes for the interweb, if you want to create your own server,
     then use these routes or modify them for your server.
 */

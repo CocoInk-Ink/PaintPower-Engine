@@ -1,3 +1,10 @@
+/*
+    Toolbox/Dragging/AppDragDrop.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 using Avalonia.Controls;
 
 namespace Toolbox.Dragging;
