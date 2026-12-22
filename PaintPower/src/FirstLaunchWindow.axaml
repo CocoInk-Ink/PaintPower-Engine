@@ -24,7 +24,7 @@
                    FontWeight="SemiBold" />
 
         <ComboBox SelectedIndex="0">
-            <ComboBoxItem Content="English" />
+            <ComboBoxItem Content="English"  />
             <ComboBoxItem Content="Spanish" />
         </ComboBox>
 

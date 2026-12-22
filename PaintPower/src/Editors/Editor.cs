@@ -66,9 +66,9 @@ public partial class Editor : TranslatableControl
                 Label = fullName,
                 Command = () =>
                 {
-                    Translator.changeLang(shortCode);
+                    Translator.ChangeLang(shortCode);
                     Translator.refreshNeeded = true;
-                    Translator.refresh();
+                    Translator.Refresh();
                 }
             });
         }

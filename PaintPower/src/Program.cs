@@ -21,12 +21,7 @@ class Program
     [STAThread]
     public static void Main(string[] args) {
 		PaintApplication.State = ApplicationState.PaintPower_Engine;
-
-		#if DEBUG
-			Session.InitializeSession<PaintPowerApp>(args, "Testing", "PaintPower-Engine");
-		#else
-        	Session.InitializeSession<PaintPowerApp>(args, PaintPower_Engine.Version, "PaintPower-Engine");
-		#endif
+        PaintPower_Engine.Startup(args);
     }
 
 

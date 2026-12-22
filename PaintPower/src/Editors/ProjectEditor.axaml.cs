@@ -233,7 +233,7 @@ public partial class ProjectEditor : Editor
 					new HeaderItem { Label = "Build Project", Command = () => Logic.BuildProject() },
 					new HeaderItem { IsSeparator = true },
 					new HeaderItem { Label = "Play", Command = () => Logic.RunProject() },
-					new HeaderItem { Label = "Build and Run", Command = () => PaintPower_Engine.App.BuildAndRun() },
+					new HeaderItem { Label = "Build and Run", Command = () => PaintPower_Engine.BuildAndRun() },
                     //new HeaderItem { IsSeparator = true },
                     //new HeaderItem { Label = "Package Project", Command = () => Logic.Package() }
                 },

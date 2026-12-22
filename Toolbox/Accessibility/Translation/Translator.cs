@@ -39,10 +39,8 @@ public static class Translator
         LanguageChanged += action;
     }
 
-    public static void load(string preferredLanguage)
+    public static void Load(string preferredLanguage)
     {
-        if (!string.IsNullOrWhiteSpace(preferredLanguage))
-            lang = preferredLanguage;
 
         langList.Clear();
         langDict.Clear();
@@ -101,10 +99,16 @@ public static class Translator
 
         refreshNeeded = true;
 
-        refresh();
+
+        if (!string.IsNullOrWhiteSpace(preferredLanguage) && langList.ContainsValue(preferredLanguage))
+            lang = preferredLanguage;
+        
+        else lang = "en"; // Fallback to English.
+
+        Refresh();
     }
 
-    public static void refresh()
+    public static void Refresh()
     {
         LanguageChanged?.Invoke();
         Log.QuickLog($"Refreshing layout... Language: {lang}");
@@ -116,7 +120,7 @@ public static class Translator
         return new Dictionary<string, string>(langList);
     }
 
-    public static void changeLang(string newLang)
+    public static void ChangeLang(string newLang)
     {
         lang = newLang;
         LanguageChanged?.Invoke();

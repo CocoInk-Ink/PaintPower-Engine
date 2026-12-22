@@ -10,28 +10,21 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Toolbox.Keyboard;
 using System;
+using Avalonia.Controls.ApplicationLifetimes;
 
 namespace PaintPower;
 
 public partial class MainWindow : Window
 {
-    // Legacy compatibility wrapper
-    public static PaintPower_Engine? App;
-
-    public string? StartupProjectPath { get; set; }
 
 #pragma warning disable CS8618
-    public static MainWindow window;
+    public static MainWindow window => PaintPower_Engine.Window;
 #pragma warning restore CS8618
 
     public MainWindow()
     {
         InitializeComponent();
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
-
-        App = new PaintPower_Engine();
-
-        window = this;
     }
 
     protected override async void OnOpened(EventArgs e)
