@@ -13,7 +13,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class DoSaveWindowDialog : Window
+public partial class DoSaveWindowDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public DoSaveWindowDialog()
     {

@@ -17,7 +17,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class PopupWindowDialog : Window
+public partial class PopupWindowDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private TaskCompletionSource<string?> _tcs;
 

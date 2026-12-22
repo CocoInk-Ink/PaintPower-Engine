@@ -11,7 +11,7 @@ using Avalonia.Interactivity;
 
 namespace PaintPower.Dialogs;
 
-public partial class ErrorDialog : Window
+public partial class ErrorDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public ErrorDialog(string message)
     {

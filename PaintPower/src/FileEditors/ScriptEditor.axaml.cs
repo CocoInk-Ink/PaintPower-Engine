@@ -449,7 +449,7 @@ public partial class ScriptEditor : FileEditor
 		if (TopLevel.GetTopLevel(this) is not Window owner)
 			throw new InvalidOperationException("The script editor must be hosted in a window to rename variables.");
 
-		var dialog = new InputDialog("Rename variable", $"Enter a new name for '{name}'.", name);
+		var dialog = new InputDialog("Rename variable", Translator.Format("Enter a new name for '{0}'.", name), name);
 		var replacement = await dialog.ShowAsync(owner);
 		if (string.IsNullOrWhiteSpace(replacement) || replacement == name)
 			return;

@@ -10,7 +10,7 @@ using Avalonia.Interactivity;
 
 namespace PaintPower.Dialogs;
 
-public partial class ConfirmEditorSwitchDialog : Window
+public partial class ConfirmEditorSwitchDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public ConfirmEditorSwitchDialog()
     {

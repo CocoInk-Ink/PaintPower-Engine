@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower.ProjectSystem.SpriteEditor;
 
-public partial class ChooseSpriteFileDialog : Window
+public partial class ChooseSpriteFileDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private readonly string _root;
 

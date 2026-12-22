@@ -11,6 +11,7 @@ using PaintPower.Editors.Logic;
 using PaintPower.ProjectSystem;
 using System.Threading.Tasks;
 using Toolbox;
+using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Editors;
 
@@ -68,6 +69,7 @@ public partial class MainGUI : TranslatableControl
             projectEditor = projectEditor1;
 
         Header.LoadDefinition(editorInstance.GetHeaderDefinition());
+        Translator.TranslateTree(this);
     }
 
     public void CloseEditor()

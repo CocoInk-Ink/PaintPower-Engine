@@ -11,7 +11,7 @@ using Avalonia.Markup.Xaml;
 
 namespace PaintPower.Dialogs;
 
-public partial class UploadOptionsDialog : Window
+public partial class UploadOptionsDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public UploadOptionsDialog(string serverId)
     {

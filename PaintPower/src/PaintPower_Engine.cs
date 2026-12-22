@@ -130,6 +130,9 @@ public static partial class PaintPower_Engine
     public static void SetupTranslation(string lang)
     {
         Translator.Load(lang);
+
+        if (Desktop.MainWindow is Window mainWindow)
+            Translator.TranslateTree(mainWindow);
     }
 
     public static async Task BuildProject()

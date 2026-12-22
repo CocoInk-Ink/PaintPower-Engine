@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower.Dialogs;
 
-public partial class SignInDialog : Window
+public partial class SignInDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private readonly Server _server;
 

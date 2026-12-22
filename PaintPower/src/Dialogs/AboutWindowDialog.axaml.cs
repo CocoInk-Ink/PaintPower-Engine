@@ -13,7 +13,7 @@ using Avalonia.Interactivity;
 
 namespace PaintPower.Dialogs;
 
-public partial class AboutWindowDialog : Window
+public partial class AboutWindowDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
 	public AboutWindowDialog()
 	{

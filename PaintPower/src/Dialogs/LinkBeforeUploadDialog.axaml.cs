@@ -11,7 +11,7 @@ using Avalonia.Markup.Xaml;
 
 namespace PaintPower.Dialogs;
 
-public partial class LinkBeforeUploadDialog : Window
+public partial class LinkBeforeUploadDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public LinkBeforeUploadDialog()
     {

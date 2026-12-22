@@ -30,7 +30,7 @@ public sealed class ServerVersionActionResult
     }
 }
 
-public partial class ManageServerVersionsDialog : Window
+public partial class ManageServerVersionsDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public ManageServerVersionsDialog(IReadOnlyList<ProjectVersionInfo> versions)
     {

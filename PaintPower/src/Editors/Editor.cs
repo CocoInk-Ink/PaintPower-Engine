@@ -67,8 +67,6 @@ public partial class Editor : TranslatableControl
                 Command = () =>
                 {
                     Translator.ChangeLang(shortCode);
-                    Translator.refreshNeeded = true;
-                    Translator.Refresh();
                 }
             });
         }

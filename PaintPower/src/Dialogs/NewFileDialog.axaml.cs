@@ -32,7 +32,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower.Dialogs;
 
-public partial class NewFileDialog : Window
+public partial class NewFileDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public FileList FileTemplates { get; set; } = new FileList();
 

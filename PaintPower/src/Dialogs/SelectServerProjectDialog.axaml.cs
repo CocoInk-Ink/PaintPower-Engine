@@ -13,7 +13,7 @@ using Toolbox.Networking;
 
 namespace PaintPower.Dialogs;
 
-public partial class SelectServerProjectDialog : Window
+public partial class SelectServerProjectDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public SelectServerProjectDialog(List<ProjectInfo> projects)
     {

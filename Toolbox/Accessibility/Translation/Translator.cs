@@ -7,8 +7,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
-using System.Text;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.VisualTree;
 using Toolbox.Logging;
 using Toolbox.Plumbing;
 using Toolbox.Plumbing.Pipes;
@@ -28,9 +34,23 @@ public static class Translator
 
     public static bool refreshNeeded = false;
 
+    private static readonly ConditionalWeakTable<Control, Dictionary<AvaloniaProperty, TranslationState>> controlText = new();
+
     private static readonly string LangList = "Text/lang/lang-list.txt";
 
     private static string LangPath => $"Text/lang/{lang}.po";
+
+    private sealed class TranslationState
+    {
+        public string Source { get; set; }
+        public string Translated { get; set; }
+
+        public TranslationState(string source)
+        {
+            Source = source;
+            Translated = source;
+        }
+    }
 
     public static event Action? LanguageChanged;
 
@@ -74,6 +94,10 @@ public static class Translator
             langList.Add("English", "en");
         }
 
+        lang = !string.IsNullOrWhiteSpace(preferredLanguage) && langList.ContainsValue(preferredLanguage)
+            ? preferredLanguage
+            : "en";
+
         if (Plumber.MainPlumber.AssetPipe.AssetExists(LangPath))
         {
 
@@ -97,14 +121,24 @@ public static class Translator
             Log.QuickLog("No translation.");
         }
 
+        if (lang != "en" && langDict.Count == 0)
+        {
+            lang = "en";
+            if (Plumber.MainPlumber.AssetPipe.AssetExists(LangPath))
+            {
+                try
+                {
+                    LoadGettextFile(LangPath);
+                }
+                catch (Exception exception)
+                {
+                    langDict.Clear();
+                    Log.QuickLog($"Failed to load English translations: {exception.Message}");
+                }
+            }
+        }
+
         refreshNeeded = true;
-
-
-        if (!string.IsNullOrWhiteSpace(preferredLanguage) && langList.ContainsValue(preferredLanguage))
-            lang = preferredLanguage;
-        
-        else lang = "en"; // Fallback to English.
-
         Refresh();
     }
 
@@ -122,8 +156,10 @@ public static class Translator
 
     public static void ChangeLang(string newLang)
     {
-        lang = newLang;
-        LanguageChanged?.Invoke();
+        if (!langList.ContainsValue(newLang))
+            throw new ArgumentException($"Unsupported language code: {newLang}", nameof(newLang));
+
+        Load(newLang);
     }
 
     // Print the language's dictionary
@@ -148,6 +184,61 @@ public static class Translator
     public static string Map(string s)
     {
         return langDict.TryGetValue(s, out var t) ? t : s;
+    }
+
+    public static string Format(string format, params object?[] args)
+    {
+        return string.Format(CultureInfo.CurrentCulture, Map(format), args);
+    }
+
+    public static void TranslateTree(Control root)
+    {
+        TranslateControl(root);
+
+        foreach (var child in root.GetVisualChildren())
+        {
+            if (child is Control control)
+                TranslateTree(control);
+        }
+    }
+
+    private static void TranslateControl(Control control)
+    {
+        if (control is Window window)
+            TranslateProperty(window, Window.TitleProperty);
+
+        if (control is TextBlock textBlock)
+            TranslateProperty(textBlock, TextBlock.TextProperty);
+
+        if (control is TextBox textBox)
+            TranslateProperty(textBox, TextBox.WatermarkProperty);
+
+        if (control is HeaderedContentControl headeredControl)
+            TranslateProperty(headeredControl, HeaderedContentControl.HeaderProperty);
+
+        if (control is ContentControl contentControl)
+            TranslateProperty(contentControl, ContentControl.ContentProperty);
+    }
+
+    private static void TranslateProperty(Control control, AvaloniaProperty property)
+    {
+        if (control.GetValue(property) is not string current)
+            return;
+
+        var properties = controlText.GetOrCreateValue(control);
+        if (!properties.TryGetValue(property, out var state))
+        {
+            state = new TranslationState(current);
+            properties.Add(property, state);
+        }
+        else if (!string.Equals(current, state.Translated, StringComparison.Ordinal))
+        {
+            state.Source = current;
+        }
+
+        string translated = Map(state.Source);
+        control.SetCurrentValue(property, translated);
+        state.Translated = translated;
     }
 
     public static void SetLangList(Dictionary<string, string> list)
@@ -249,7 +340,7 @@ public static class Translator
         int last = line.LastIndexOf('"');
 
         if (first >= 0 && last > first)
-            return line.Substring(first + 1, last - first - 1);
+            return JsonSerializer.Deserialize<string>(line.Substring(first, last - first + 1)) ?? "";
 
         return "";
     }

@@ -665,7 +665,7 @@ public partial class ExplorerView : TranslatableControl
 
         var item = row.Item;
 
-        var dialog = new InputDialog("Rename", $"Enter new name for \"{item.Name}\":", item.Name);
+        var dialog = new InputDialog("Rename", Translator.Format("Enter new name for \"{0}\":", item.Name), item.Name);
         var window = MainWindow.window;
         var name = await dialog.ShowAsync(window);
 

@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower;
 
-public partial class ProjectLoaderDialog : Window
+public partial class ProjectLoaderDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private string _currentPath = "";
     private readonly Stack<string> _backStack = new();

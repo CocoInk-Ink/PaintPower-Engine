@@ -14,7 +14,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 
 namespace PaintPower;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Toolbox.Accessibility.Translation.TranslatableWindow
 {
 
 #pragma warning disable CS8618

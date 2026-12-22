@@ -13,7 +13,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class InputDialog : Window
+public partial class InputDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public InputDialog(string title, string prompt, string placeholder = "")
     {

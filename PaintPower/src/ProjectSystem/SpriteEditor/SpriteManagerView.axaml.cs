@@ -163,7 +163,7 @@ public partial class SpriteManagerView : TranslatableControl
         do
         {
 
-            var dialog = new InputDialog("Rename sprite", $"Enter new name for \"{sprite.Name}\":", sprite.Name);
+            var dialog = new InputDialog("Rename sprite", Translator.Format("Enter new name for \"{0}\":", sprite.Name), sprite.Name);
             var window = MainWindow.window;
             var name = await dialog.ShowAsync(window);
 
