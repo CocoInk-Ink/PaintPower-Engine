@@ -16,7 +16,7 @@
 
 	<x:String x:Key="BrandName">xPaint</x:String>
 
-	<x:String x:Key="BrandVersion">Beta 1.0.0.0</x:String>
+	<x:String x:Key="BrandVersion">Beta 1.1.0.0</x:String>
 	<x:String x:Key="PoweredByText">powered by: </x:String>
 
 	<x:String x:Key="EngineName">PaintPower Engine</x:String>
