@@ -190,7 +190,7 @@ public class ProjectMetadata
     public string ProjectVersion { get; set; } = "1.0";
     public string Author { get; set; } = "Unknown";
     public string Description { get; set; } = "";
-    public string PaintPowerVersion { get; set; } = "Pre Alpha 2.0";
+    public string PaintPowerVersion { get; set; } = "Alpha 3.0";
     public string PaintScriptVersion { get; set; } = "Version 0.1";
     public string name { get; set; } = "Untitled Project";
     public string? OpenFile { get; set; }
