@@ -220,8 +220,8 @@ namespace Toolbox.Display.Sprites
                     {
                         renderer.DrawGraphic(
                             img.Graphic,
-                            (int)finalX,
-                            (int)finalY,
+                            (int)(finalX - img.Graphic.Width / 2.0),
+                            (int)(finalY - img.Graphic.Height / 2.0),
                             (float)elem.Rotation,
                             (float)elem.ScaleX,
                             (float)elem.ScaleY
@@ -233,8 +233,8 @@ namespace Toolbox.Display.Sprites
                     vid.Player?.WithCurrentFrame(frame =>
                         renderer.DrawGraphic(
                             frame,
-                            (int)finalX,
-                            (int)finalY,
+                            (int)(finalX - frame.Width / 2.0),
+                            (int)(finalY - frame.Height / 2.0),
                             (float)elem.Rotation,
                             (float)elem.ScaleX,
                             (float)elem.ScaleY
