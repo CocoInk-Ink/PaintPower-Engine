@@ -1,67 +1,143 @@
-﻿using Avalonia.Controls;
+﻿/*
+    PaintPower/src/PaintPower_Engine.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
-using Toolbox.Accessibility.Translation;
 using PaintPower.Editors;
 using PaintPower.FileEditors;
-using Toolbox.Plumbing;
-using Toolbox.Keyboard;
-using System;
-using System.Threading.Tasks;
-using Toolbox.Plumbing.Pipes;
 using PaintPower.Templates.FileTemplates;
+using PaintPower.Theming;
 using Toolbox;
+using Toolbox.Accessibility.Translation;
+using Toolbox.Keyboard;
 using Toolbox.Logging;
-using Toolbox.Time;
+using Toolbox.Plumbing;
+using Toolbox.Plumbing.Pipes;
+using Toolbox.Sessions;
 using Toolbox.SoundEffects;
+using Toolbox.Time;
 
 namespace PaintPower;
 
-public partial class PaintPower_Engine : FileEditor
+
+// Keep this, or else the compiler will complain about junk I don't want to hear right now.
+#pragma warning disable CS8618
+
+/// <summary>
+/// This should become the main hook for the entire application.
+/// </summary>
+public partial class PaintPower_Engine
 {
-    // --------------------------------------------------------------------
-    // Static references preserved for compatibility
-    // --------------------------------------------------------------------
-    public static PaintPower_Engine App;
-    public static MainWindow? window => MainWindow.window;
 
-    public static string Version => $"Pre-Alpha 2.1.0.0 build {new Time().getBuildTime()}";
+    public static PaintPower_Engine App { get; set; }
 
-    // Must not be public
-    public Toolkit Toolkit { get; private set; }
-    public Plumber plumber;
-    public AssetPipe assetPipe;
-    public PluginPipe pluginPipe;
+    // Main window and desktop lifetime references.
+    private static MainWindow _window;
+    private static IClassicDesktopStyleApplicationLifetime _desktop;
 
-    // --------------------------------------------------------------------
-    // Constructor
-    // --------------------------------------------------------------------
-    public PaintPower_Engine()
+    // Public accessors for the main window and desktop lifetime.
+    public static MainWindow Window { get => (_window != null) ? _window : throw new Exception("Window is null."); protected set => _window = value ?? throw new Exception("Window is null."); }
+    public static IClassicDesktopStyleApplicationLifetime Desktop { get => (_desktop != null) ? _desktop : throw new InvalidOperationException("Desktop lifetime is null."); protected set => _desktop = value ?? throw new InvalidOperationException("Desktop lifetime is null."); }
+
+    public static string Version => $"Alpha 1.0.0.0 build {new Time().getBuildTime()}";
+    public static string? StartupProjectPath { get; set; }
+
+    public static string SelectedLanguage => Translator.lang ?? "en";
+    public static string DataFolderPath => Session.Current.AppDataFolder();
+    public static string AppFolderPath => Session.Current.AppDir();
+
+    /// <summary>
+    /// Entry point method
+    /// </summary>
+    public virtual void Startup(string[] args)
     {
-        Log.QuickLog(Version);
-        Toolkit = new Toolkit();
 
-        if (Plumber.MainPlumber == null)
+        /// Main setup section for the application.
+        PaintPowerApp.Setup = desktop =>
         {
-            plumber = new Plumber();
-        } else
-        {
-            plumber = Plumber.MainPlumber;
-        }
+            Desktop = desktop;
 
-        plumber.MakeMainPlumber();
+            // Register built-in themes
+            RegisterThemes();
 
-        Translator.load("en");
+            // If this is the first run, put the first run dialog.
+            if (Session.Current.isFirstRunOrDamaged) CreateFirstRunWindow(Desktop.Args);
+            else
+            {
+                Log.QuickLog("Normal startup detected.");
+                Session.Current.Unpack();
+                Desktop.MainWindow = CreateMainWindow(Desktop.Args);
+            }
 
-        assetPipe = plumber.AssetPipe;
-        pluginPipe = plumber.PluginPipe;
+            // Window has been created. Start the Application now.
+            string langPath = Path.Combine(Session.Current.AppDataFolder(), "lang.txt");
+            if (!File.Exists(langPath))
+            {
+                File.Create(langPath);
+                File.WriteAllText(langPath, "en");
+            }
 
-        if (ResourceKit.Plumber == null) ResourceKit.Initialize(plumber);
-        ResourceKit.OnReadyToLoadResources?.Invoke();
+            SetupTranslation(File.ReadAllText(langPath));
+        };
 
-        App = this;
+        // Startup section for the application.
+#if DEBUG
+        Session.InitializeSession<PaintPowerApp>(args, "Testing", "PaintPower-Engine");
+#else
+        	Session.InitializeSession<PaintPowerApp>(args, PaintPower_Engine.Version, "PaintPower-Engine");
+#endif
     }
 
-    public async Task BuildProject()
+    public virtual void CreateFirstRunWindow(string[]? args)
+    {
+        Log.QuickLog("First run or damaged data detected.");
+        var firstLaunchWindow = new FirstLaunchWindow();
+        firstLaunchWindow.ProceedRequested += () =>
+        {
+            Session.Current.Unpack(); // Unpack resources on first run
+
+            Desktop.MainWindow = CreateMainWindow(args);
+            firstLaunchWindow.Close();
+        };
+        Desktop.MainWindow = firstLaunchWindow;
+    }
+
+    protected static MainWindow CreateMainWindow(string[]? args)
+    {
+        Window = new MainWindow();
+
+        if (args != null && args.Length > 0 &&
+            System.IO.File.Exists(args[0]))
+        {
+            StartupProjectPath = args[0];
+        }
+
+        return Window;
+    }
+
+    public static void RegisterThemes()
+    {
+        ThemeManager.RegisterBuiltInTheme("PaintPower", "PaintPowerTheme");
+        ThemeManager.ApplyTheme("PaintPower");
+    }
+
+    public static void SetupTranslation(string lang)
+    {
+        Translator.Load(lang);
+
+        if (Desktop.MainWindow is Window mainWindow)
+            Translator.TranslateTree(mainWindow);
+    }
+
+    public static async Task BuildProject()
     {
 
         var logic = ProjectEditor.CurrentProjectEditor.Logic;
@@ -76,43 +152,16 @@ public partial class PaintPower_Engine : FileEditor
         SoundEffects.Play(SoundEffects.Build);
     }
 
-    public async Task BuildAndRun()
+    public static async Task BuildAndRun()
     {
         await BuildProject();
         RunProject();
     }
 
-    public void RunProject()
+    public static void RunProject()
     {
         ProjectEditor.CurrentProjectEditor.Logic.RunProject();
     }
-
-    // --------------------------------------------------------------------
-    // Key handling (still useful)
-    /* --------------------------------------------------------------------
-    public void HandleKeyDown(KeyEventArgs e)
-    {
-        if (SKeyPress.combo(e, "ctrl", "s"))
-        { Save(); KeyPress.RegisterKeyUp(e.Key); }
-
-        if (SKeyPress.combo(e, "ctrl", "z"))
-        { MainGui.CurrentEditor?.Undo(); KeyPress.RegisterKeyUp(e.Key); }
-
-        if (SKeyPress.combo(e, "ctrl", "shift", "z"))
-        { MainGui.CurrentEditor?.Redo(); KeyPress.RegisterKeyUp(e.Key); }
-
-        if (SKeyPress.combo(e, "ctrl", "y"))
-        { MainGui.CurrentEditor?.Redo(); KeyPress.RegisterKeyUp(e.Key); }
-
-        if (SKeyPress.combo(e, "alt", "f4"))
-        { window.Close(); KeyPress.RegisterKeyUp(e.Key); }
-
-        if (SKeyPress.combo(e, "ctrl", "w"))
-        { CloseEditor(); KeyPress.RegisterKeyUp(e.Key); }
-    }
-
-    public void HandleKeyUp(KeyEventArgs e)
-    {
-        // No-op
-    }*/
 }
+
+#pragma warning restore CS8618

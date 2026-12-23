@@ -1,4 +1,11 @@
-﻿using Avalonia.Controls;
+/*
+    PaintPower/src/Dialogs/ProjectLoaderDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Input;
 using System;
@@ -9,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower;
 
-public partial class ProjectLoaderDialog : Window
+public partial class ProjectLoaderDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private string _currentPath = "";
     private readonly Stack<string> _backStack = new();

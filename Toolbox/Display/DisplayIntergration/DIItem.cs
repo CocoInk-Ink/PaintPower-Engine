@@ -1,3 +1,10 @@
+/*
+    Toolbox/Display/DisplayIntergration/DIItem.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 using System;
 using Toolbox.Graphics;
 

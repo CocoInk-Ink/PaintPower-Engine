@@ -1,4 +1,11 @@
-﻿// SVPicker.cs
+/*
+    PaintPower/src/FileEditors/Tools/PaintEditorTools/SVPicker.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+// SVPicker.cs
 
 using Avalonia;
 using Avalonia.Controls;

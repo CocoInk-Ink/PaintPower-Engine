@@ -1,4 +1,11 @@
 /*
+    PaintPower/src/Dialogs/NewFileDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+/*
 
 namespace PaintPower.Templates.FileTemplates;
 
@@ -25,7 +32,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower.Dialogs;
 
-public partial class NewFileDialog : Window
+public partial class NewFileDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public FileList FileTemplates { get; set; } = new FileList();
 

@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Dialogs/SelectServerProjectDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
@@ -6,7 +13,7 @@ using Toolbox.Networking;
 
 namespace PaintPower.Dialogs;
 
-public partial class SelectServerProjectDialog : Window
+public partial class SelectServerProjectDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public SelectServerProjectDialog(List<ProjectInfo> projects)
     {

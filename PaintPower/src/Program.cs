@@ -1,6 +1,14 @@
-﻿using Avalonia;
+/*
+    PaintPower/src/Program.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia;
 using System;
 using System.Runtime.InteropServices;
+using Toolbox;
 using Toolbox.Sessions;
 
 namespace PaintPower;
@@ -12,7 +20,9 @@ class Program
     // yet and stuff might break.
     [STAThread]
     public static void Main(string[] args) {
-        Session.InitializeSession<PaintPowerApp>(args, PaintPower_Engine.Version, "PaintPower-Engine");
+		PaintApplication.State = ApplicationState.PaintPower_Engine;
+        PaintPower_Engine.App = new PaintPower_Engine();
+        PaintPower_Engine.App.Startup(args);
     }
 
 

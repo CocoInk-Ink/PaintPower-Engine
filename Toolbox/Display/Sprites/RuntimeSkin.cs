@@ -1,3 +1,10 @@
+/*
+    Toolbox/Display/Sprites/RuntimeSkin.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 // RuntimeElement.cs
 
 using System.Collections.Generic;

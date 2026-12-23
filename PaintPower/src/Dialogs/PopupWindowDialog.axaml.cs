@@ -1,4 +1,11 @@
-﻿using System;
+/*
+    PaintPower/src/Dialogs/PopupWindowDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +17,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class PopupWindowDialog : Window
+public partial class PopupWindowDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private TaskCompletionSource<string?> _tcs;
 

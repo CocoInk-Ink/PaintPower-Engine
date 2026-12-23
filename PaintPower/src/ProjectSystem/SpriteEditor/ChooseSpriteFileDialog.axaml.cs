@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/ProjectSystem/SpriteEditor/ChooseSpriteFileDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using System.Collections.Generic;
@@ -7,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower.ProjectSystem.SpriteEditor;
 
-public partial class ChooseSpriteFileDialog : Window
+public partial class ChooseSpriteFileDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private readonly string _root;
 

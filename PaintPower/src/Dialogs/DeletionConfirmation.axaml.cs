@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Dialogs/DeletionConfirmation.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -6,7 +13,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class DeletionConfirmationDialog : Window
+public partial class DeletionConfirmationDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public DeletionConfirmationDialog(string? itemName = null)
     {
@@ -14,10 +21,10 @@ public partial class DeletionConfirmationDialog : Window
         Title = Translator.Map("Delete this item?!");
         PromptText.Text = string.IsNullOrWhiteSpace(itemName)
             ? Translator.Map("Are you sure you want to this item?")
-            : $"Are you sure you want to delete {itemName}?";
+            : Translator.Format("Are you sure you want to delete {0}?", itemName);
         PromptText2.Text = string.IsNullOrWhiteSpace(itemName)
             ? Translator.Map("(You may not be able to recover this after deletion!)")
-            : "This cannot be recovered after deletion.";
+            : Translator.Map("This cannot be recovered after deletion.");
     }
 
     public Task<string?> ShowAsync(Window parent)

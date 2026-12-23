@@ -1,3 +1,11 @@
+/*
+    PaintPower-VM/VmPanel/Stage.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
+using System.Drawing;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
@@ -21,13 +29,13 @@ public partial class Stage : TranslatableControl
         CreateRenderSystem();
     }
 
-    public void SetSize(double width, double height)
+    public void SetSize(int width, int height)
     {
         Width = width;
         Height = height;
 
-        stageWidth = (int)width;
-        stageHeight = (int)height;
+        stageWidth = width;
+        stageHeight = height;
 
         StageBorder.Width = width;
         StageBorder.Height = height;
@@ -47,7 +55,6 @@ public partial class Stage : TranslatableControl
         Diplay = new DIPlay(
             (int)stageWidth,
             (int)stageHeight,
-            this,
             stageWidth,
             stageHeight
         );

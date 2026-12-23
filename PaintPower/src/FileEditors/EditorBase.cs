@@ -1,4 +1,11 @@
-﻿// EditorBase.cs
+/*
+    PaintPower/src/FileEditors/EditorBase.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+// EditorBase.cs
 
 using Avalonia.Controls;
 using System;

@@ -1,9 +1,17 @@
+/*
+    PaintPower/src/Editors/MainGUI.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using Avalonia.Controls;
 using PaintPower.Editors;
 using PaintPower.Editors.Logic;
 using PaintPower.ProjectSystem;
 using System.Threading.Tasks;
 using Toolbox;
+using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Editors;
 
@@ -61,6 +69,7 @@ public partial class MainGUI : TranslatableControl
             projectEditor = projectEditor1;
 
         Header.LoadDefinition(editorInstance.GetHeaderDefinition());
+        Translator.TranslateTree(this);
     }
 
     public void CloseEditor()
@@ -80,7 +89,6 @@ public partial class MainGUI : TranslatableControl
         projectEditor = editor;
         SetEditor(editor);
 
-        await editor.Logic.NewProject();
         ShowHeader();
     }
 

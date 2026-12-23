@@ -1,3 +1,10 @@
+/*
+    Toolbox/SoundEffects/SoundEffect.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 using System;
 using System.Collections.Generic;
 using Toolbox.Media.Sound.Player;

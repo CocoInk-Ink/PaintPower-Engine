@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/FileEditors/SoundPlayer.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using Toolbox.Media;
 using Avalonia.Controls;
 using Avalonia.Interactivity;

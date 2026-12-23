@@ -1,3 +1,10 @@
+/*
+    Toolbox/Graphics/BitmapExtentions.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 using Avalonia.Media.Imaging;
 using System;
 using System.Runtime.InteropServices;

@@ -1,4 +1,11 @@
-﻿using Avalonia.Controls;
+/*
+    PaintPower/src/Dialogs/SaveBeforeContinueDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using System.Threading.Tasks;
 
@@ -6,7 +13,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class SaveBeforeContinueDialog : Window
+public partial class SaveBeforeContinueDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public SaveBeforeContinueDialog()
     {

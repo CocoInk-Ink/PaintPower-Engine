@@ -1,10 +1,8 @@
 /*
-	Toolbox/Plumbing/ResourceManifest.cs
-	The xPaint Project, PaintPower Engine/Toolbox.
-	Copyright (c) 2026 CocoInk Software.
+    Toolbox/Plumbing/ResourceManifest.cs
+    Copyright (c) 2026 CocoInk Software.
 
-	This file contains the manifest of resources available to the application.
-	Modify this file to add or remove resources.
+    The xPaint Project, PaintPower Engine/Toolbox.
 */
 
 namespace Toolbox.Plumbing;
@@ -56,7 +54,24 @@ public static class ResourceManifest
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushNormal"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushNormal.png",
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushBig"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushBig.png",
         ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushVeryBig"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushVeryBig.png",
-        ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushHuge"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushHuge.png"
+        ["Images.UI.Paint_Animation_Editor.BrushSizes.BrushHuge"] = "Images/UI/Paint and Animation Editor/Brush Sizes/BrushHuge.png",
+
+		// Clapperboard
+		["Images.UI.Clapperboard._Clapperboard"] = "Images/UI/Clapperboard/Clapperboard.png",
+		["Images.UI.Clapperboard.ClapperboardOpen"] = "Images/UI/Clapperboard/ClapperboardOpen.png",
+		["Images.UI.Clapperboard.ClapperboardClose"] = "Images/UI/Clapperboard/ClapperboardClose.png",
+
+		// Animated
+
+		// Clapperboard
+		["Images.Animated.Clapperboard.ClapperboardOpen.open1"] = "Images/Animated/Clapperboard/ClapperboardOpen1.png",
+		["Images.Animated.Clapperboard.ClapperboardOpen.open2"] = "Images/Animated/Clapperboard/ClapperboardOpen2.png",
+		["Images.Animated.Clapperboard.ClapperboardOpen.open3"] = "Images/Animated/Clapperboard/ClapperboardOpen3.png",
+		["Images.Animated.Clapperboard.ClapperboardOpen.open4"] = "Images/Animated/Clapperboard/ClapperboardOpen4.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close1"] = "Images/Animated/Clapperboard/ClapperboardClose1.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close2"] = "Images/Animated/Clapperboard/ClapperboardClose2.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close3"] = "Images/Animated/Clapperboard/ClapperboardClose3.png",
+		["Images.Animated.Clapperboard.ClapperboardClose.close4"] = "Images/Animated/Clapperboard/ClapperboardClose4.png"
     };
 
 	// Add your text files here.
@@ -82,12 +97,15 @@ public static class ResourceManifest
     {
         ["Media.Audio.Click"] = "Binary/Sounds/Click.wav",
         ["Media.Audio.Build"] = "Binary/Sounds/Build.wav",
+		["Media.Audio.Slam"] = "Binary/Sounds/Slam.wav",
+		["Media.Audio.Open"] = "Binary/Sounds/Open.wav",
 
 
         /*==== Compilers ==== { */
             // Compiler 0.1.x {
                 ["Other.Paths.Compilers.PaintScriptCompiler.p0_1_0"] = "Binary/Compilers/PaintScript/p0.1.0.js",
                 ["Other.Paths.Compilers.PaintScriptCompiler.p0_1_1"] = "Binary/Compilers/PaintScript/p0.1.1.js",
+                ["Other.Paths.Compilers.PaintScriptCompiler.p0_1_2"] = "Binary/Compilers/PaintScript/p0.1.2.js",
             // }
         // }
 

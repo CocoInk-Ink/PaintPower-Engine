@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Tools/Converters/ExplorerConverters.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 // ExplorerConverters.cs
 
 using Avalonia.Data.Converters;

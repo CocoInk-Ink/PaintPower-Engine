@@ -1,26 +1,8 @@
 /*
-	Toolbox/Plumbing/Plumber.cs
-	Copyright (c) 2026 CocoInk Software.
+    Toolbox/Plumbing/Plumber.cs
+    Copyright (c) 2026 CocoInk Software.
 
-	The xPaint Project, PaintPower Engine/Toolbox.
-
-	Mostly used for the Asset Pipe, but has other pipes.
-	This file is the main controller for pipes.
-
-	// Asset Pipe: //
-
-	Assets embedded inside of application are not accessible directly, Avalonia supports
-	images and some other assets for built in use, but for most, especially for binary files
-	such as the default project, and embedded images used in places other then direct Avalonia use.
-
-	So we extract these assets to the filesystem, in a temp folder, then return the path of the file to
-	be read via filesystem.
-
-	// Plug-In Pipe: //
-	No use.
-
-	// Network Pipe: //
-	No use.
+    The xPaint Project, PaintPower Engine/Toolbox.
 */
 
 using System;
@@ -50,7 +32,7 @@ public class Plumber
 
 	public Plumber()
 	{
-		path = Path.Combine(Session.Current.AppDir, "Plumber");
+		path = Path.Combine(Session.Current.AppDir(), "Plumber");
 
 		if (!Directory.Exists(path)) Directory.CreateDirectory(path);
 

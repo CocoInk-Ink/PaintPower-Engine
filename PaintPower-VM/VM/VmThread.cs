@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/VmThread.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // VmThread.cs
 
 using System;

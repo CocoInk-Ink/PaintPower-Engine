@@ -1,4 +1,11 @@
-﻿using Toolbox.Display.DisplayIntegration;
+/*
+    PaintPower/src/ProjectSystem/PaintSprite.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Toolbox.Display.DisplayIntegration;
 using Toolbox.Logging;
 using Toolbox.Display.Sprites;
 using Toolbox.Graphics;
@@ -153,11 +160,11 @@ public class PaintSprite
     // ------------------------------------------------------------
     // Convert to runtime sprite
     // ------------------------------------------------------------
-    public Sprite ToRuntimeSprite()
+    public Sprite ToRuntimeSprite(SkinDefinition? skinToRender = null, bool autoPlayVideos = true)
     {
         var runtime = new Sprite();
 
-        foreach (var skinDef in Skins)
+        foreach (var skinDef in Skins.Where(skin => skinToRender == null || ReferenceEquals(skin, skinToRender)))
         {
             var rSkin = new RuntimeSkin
             {
@@ -187,7 +194,10 @@ public class PaintSprite
                 else if (elem is SkinVideoElement vid)
                 {
                     string full = Path.Combine(SpriteFolder, vid.AssetPath);
-                    var player = VideoPlayer.Load(full);
+                    var player = VideoPlayer.Load(
+                        full,
+                        vid.Loop,
+                        autoPlayVideos && vid.AutoPlay && runtime.Skins.Count == runtime.CurrentSkinIndex);
 
                     rSkin.Elements.Add(new RuntimeVideoElement
                     {

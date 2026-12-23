@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <style>
+      html,
+      body {
+        background-color: rgb(50, 50, 50);
+        color: white;
+        font-family: sans-serif;
+      }
+
+      .sprite {
+        background-color: gray;
+        color: white;
+        border-radius: 5px;
+        border: 3px solid rgb(82, 171, 230);
+		padding: 5px;
+		transition: background-color 400ms;
+      }
+
+	  .sprite:hover {
+		background-color: rgb(189, 189, 189);
+		transition: background-color 400ms;
+	  }
+
+      .sprite.selected {
+        border-color: white;
+      }
+	  
+    </style>
+  </head>
+
+  <body>
+    <h2>Sprites:</h2>
+    <div id="sprites" style="display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+		gap: 10px;">
+    </div>
+
+    <script>
+      function spawn() {
+        const sprites = document.getElementById("sprites");
+        const count = 10;
+        const selected = 5;
+
+        for (let i = 0; i < count; i++) {
+
+
+          sprites.innerHTML += `
+		  <div ${(i == (selected - 1)) ? `class="sprite selected"` : `class="sprite"` }>
+						<p style="text-align: center;">Sprite ${i + 1}</p>
+						</div>`;
+          continue;
+
+          sprites.innerHTML += `<div class="sprite">
+						<p style="margin: 0 auto;">Sprite ${i + 1}</p>
+						</div>`;
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function(event) {
+        spawn();
+      });
+    </script>
+  </body>
+
+</html>

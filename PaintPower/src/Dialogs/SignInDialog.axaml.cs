@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Dialogs/SignInDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
@@ -6,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace PaintPower.Dialogs;
 
-public partial class SignInDialog : Window
+public partial class SignInDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     private readonly Server _server;
 

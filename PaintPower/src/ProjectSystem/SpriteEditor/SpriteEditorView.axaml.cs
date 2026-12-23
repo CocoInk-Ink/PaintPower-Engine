@@ -1,6 +1,18 @@
-﻿using System.IO;
+/*
+    PaintPower/src/ProjectSystem/SpriteEditor/SpriteEditorView.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+using PaintPower.Dialogs;
 using PaintPower.FileEditors;
 using PaintPower.ProjectSystem;
 using Toolbox.Accessibility.Translation;
@@ -25,22 +37,38 @@ public partial class SpriteEditorView : SpriteEditor
     private readonly PaintSprite _sprite;
     private readonly TempWorkspace _workspace;
     private readonly FileEditorManager _editorManager;
+    private readonly double _stageWidth;
+    private readonly double _stageHeight;
     private FileEditor? Editor;
     private string? path = null;
+    private int _activeMainTabIndex;
+    private int _activeEditorTabIndex = -1;
+    private bool _restoringEditorTab;
+    private bool _restoringMainTab = true;
+    private bool _switchPromptOpen;
 
-    public SpriteEditorView(PaintSprite sprite, TempWorkspace workspace, FileEditorManager editorManager)
+    public event Action? SkinChanged;
+
+    public SpriteEditorView(
+        PaintSprite sprite,
+        TempWorkspace workspace,
+        FileEditorManager editorManager,
+        double stageWidth = 640,
+        double stageHeight = 450)
     {
         InitializeComponent();
+        _activeMainTabIndex = MainTabs.SelectedIndex;
+
+        SpriteProperties.LoadSprite(sprite);
 
         _sprite = sprite;
         _workspace = workspace;
         _editorManager = editorManager;
+        _stageWidth = stageWidth;
+        _stageHeight = stageHeight;
+        SkinList.ItemsSource = _sprite.Skins;
 
-        // NEW: Initialize Explorer directly with the sprite folder
         Explorer.Initialize(_sprite.ItemsFolder, false);
-
-        // Sandbox the explorer to this folder
-        Explorer.SetForcedRoot(_sprite.ItemsFolder);
 
         Explorer.FileOpened += OnFileOpened;
 
@@ -66,17 +94,24 @@ public partial class SpriteEditorView : SpriteEditor
         Translator.LanguageChanged += () => TranslateGUI();
     }
 
-    private void OnFileOpened(string fullPath)
+    private async void OnFileOpened(string fullPath)
     {
         if (!File.Exists(fullPath))
             return;
 
-        Editor = _editorManager.GetEditorFromFileType(fullPath);
-
+        int tabIndex = GetEditorTabIndex(fullPath);
         if (Editor != null)
-            OpenEditor(Editor, fullPath);
+        {
+            if (_switchPromptOpen)
+                return;
 
-        else CloseEditor();
+            if (!await ConfirmEditorSwitchAsync())
+                return;
+        }
+
+        var editor = _editorManager.GetEditorFromFileType(fullPath);
+        OpenEditor(editor, fullPath);
+
     }
 
     public void OpenEditor(FileEditor editor, string fullPath)
@@ -93,6 +128,7 @@ public partial class SpriteEditorView : SpriteEditor
 
         editor.Activate();
 
+        Editor = editor;
         path = fullPath;
 
         EditorHost.Content = editor;
@@ -101,6 +137,7 @@ public partial class SpriteEditorView : SpriteEditor
     public void CloseEditor()
     {
         EditorHost.Content = null;
+        Editor = null;
         path = null;
     }
 
@@ -114,34 +151,191 @@ public partial class SpriteEditorView : SpriteEditor
         Explorer.TranslateGUI();
     }
 
-    private void TabStrip_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private async Task<bool> ConfirmEditorSwitchAsync()
     {
-        if (path == null)
+        var owner = MainWindow.window;
+        if (owner == null)
+            return false;
+
+        _switchPromptOpen = true;
+        try
+        {
+            var dialog = new ConfirmEditorSwitchDialog();
+            return await dialog.ShowDialog<bool>(owner);
+        }
+        finally
+        {
+            _switchPromptOpen = false;
+        }
+    }
+
+    private static int GetEditorTabIndex(string fullPath)
+    {
+        return EditorTypes.FindEditorFromExt(Path.GetExtension(fullPath)) switch
+        {
+            "Paint" => (int)SpriteEditorTab.Paint,
+            "Script" => (int)SpriteEditorTab.Script,
+            "Animation" => (int)SpriteEditorTab.Animation,
+            "Sound" => (int)SpriteEditorTab.Sound,
+            "Video" => (int)SpriteEditorTab.VideoPlayer,
+            _ => (int)SpriteEditorTab.Script
+        };
+    }
+
+    private FileEditor? CreateEditorForTab(int index, string relativePath)
+    {
+        return index switch
+        {
+            (int)SpriteEditorTab.Paint => new PaintEditor(relativePath, _workspace),
+            (int)SpriteEditorTab.Script => new ScriptEditor(relativePath, _workspace),
+            (int)SpriteEditorTab.Animation => new AnimationEditor(relativePath, _workspace),
+            (int)SpriteEditorTab.Sound => new SoundPlayer(relativePath, _workspace),
+            (int)SpriteEditorTab.VideoPlayer => new VideoEditor(relativePath, _workspace),
+            _ => null
+        };
+    }
+
+    private async void MainTab_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_restoringMainTab)
             return;
 
-        string relative = Path.GetRelativePath(_workspace.ItemsDir, path);
+        int selectedIndex = MainTabs.SelectedIndex;
+        if (selectedIndex == _activeMainTabIndex)
+            return;
 
-        Log.QuickLog($"Relative Path: {relative}");
-
-        if (sender is TabStrip tabStrip)
+        int previousIndex = _activeMainTabIndex;
+        if (Editor != null)
         {
-            FileEditor? getEditor (int i)
+            if (_switchPromptOpen || !await ConfirmEditorSwitchAsync())
             {
-                return i switch
-                {
-                    (int)SpriteEditorTab.Paint => new PaintEditor(relative, _workspace),
-                    (int)SpriteEditorTab.Script => new ScriptEditor(relative, _workspace),
-                    (int)SpriteEditorTab.Animation => new AnimationEditor(relative, _workspace),
-                    //"Video" => new VideoEditor(relative, _workspace),
-                    (int)SpriteEditorTab.Sound => new SoundPlayer(relative, _workspace),
-                    _ => null
-                };
-            };
-
-            var selectedIndex = tabStrip.SelectedIndex;
-            var editor = getEditor(selectedIndex);
-
-            if (editor is FileEditor) OpenEditor(editor, path);
+                _restoringMainTab = true;
+                MainTabs.SelectedIndex = previousIndex;
+                _restoringMainTab = false;
+                return;
+            }
         }
+
+        _activeMainTabIndex = selectedIndex;
+        RefreshMainTab(selectedIndex);
+    }
+
+    private void RefreshMainTab(int selectedIndex)
+    {
+        switch (selectedIndex)
+        {
+            case 0:
+                SpriteProperties.LoadSprite(_sprite);
+                break;
+            case 1:
+                Explorer.Initialize(_sprite.ItemsFolder, false);
+                if (path != null && File.Exists(path) && _activeEditorTabIndex >= 0)
+                {
+                    var editor = CreateEditorForTab(
+                        _activeEditorTabIndex,
+                        Path.GetRelativePath(_workspace.ItemsDir, path));
+                    if (editor != null)
+                        OpenEditor(editor, path);
+                }
+                break;
+            case 2:
+                if (SkinList.SelectedItem is SkinDefinition selectedSkin)
+                    LoadSkinEditor(selectedSkin, showThumbnail: false);
+                break;
+        }
+    }
+
+    private void OnSkinSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (SkinList.SelectedItem is not SkinDefinition skin)
+        {
+            SkinEditorHost.Content = null;
+            return;
+        }
+
+        LoadSkinEditor(skin, showThumbnail: true);
+    }
+
+    private void LoadSkinEditor(SkinDefinition skin, bool showThumbnail)
+    {
+        if (showThumbnail)
+            SpriteProperties.ShowSkinThumbnail(skin);
+
+        var editor = new SkinEditorView(_sprite, skin, _stageWidth, _stageHeight);
+        editor.SkinChanged += () =>
+        {
+            SpriteProperties.ShowSkinThumbnail(skin);
+            SkinChanged?.Invoke();
+        };
+        SkinEditorHost.Content = editor;
+    }
+
+    private void OnAddSkin(object? sender, RoutedEventArgs e)
+    {
+        string baseName = "New Skin";
+        string name = baseName;
+        int counter = 1;
+
+        while (_sprite.Skins.Any(skin => skin.Name == name))
+        {
+            name = $"{baseName} {counter}";
+            counter++;
+        }
+
+        var skin = new SkinDefinition { Name = name };
+        _sprite.Skins.Add(skin);
+        _sprite.SaveSkins();
+        SkinChanged?.Invoke();
+        RefreshSkinList(skin);
+    }
+
+    private void OnRemoveSkin(object? sender, RoutedEventArgs e)
+    {
+        if (SkinList.SelectedItem is not SkinDefinition skin)
+            return;
+
+        SkinList.SelectedItem = null;
+        _sprite.Skins.Remove(skin);
+        _sprite.SaveSkins();
+        SkinChanged?.Invoke();
+        RefreshSkinList(_sprite.Skins.FirstOrDefault());
+    }
+
+    private void OnRenameSkin(object? sender, RoutedEventArgs e)
+    {
+        if (SkinList.SelectedItem is not SkinDefinition skin)
+            return;
+
+        skin.Name += " Renamed";
+        _sprite.SaveSkins();
+        SkinChanged?.Invoke();
+        RefreshSkinList(skin);
+    }
+
+    private void RefreshSkinList(SkinDefinition? selectedSkin)
+    {
+        if (SkinList == null)
+            return;
+
+        SkinList.ItemsSource = null;
+        SkinList.ItemsSource = _sprite.Skins;
+        SkinList.SelectedItem = selectedSkin;
+    }
+
+    private bool _propertiesVisible = true;
+
+    private void ToggleProperties()
+    {
+        MainGrid.ColumnDefinitions[2].Width =
+            _propertiesVisible
+                ? new GridLength(0)
+                : new GridLength(200);
+
+        _propertiesVisible = !_propertiesVisible;
+    }
+
+    private void ToggleProperties_Click(object? sender, RoutedEventArgs e)
+    {
+        ToggleProperties();
     }
 }

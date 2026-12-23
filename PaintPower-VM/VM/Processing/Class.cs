@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Processing/Class.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // Class.cs
 
 using System;

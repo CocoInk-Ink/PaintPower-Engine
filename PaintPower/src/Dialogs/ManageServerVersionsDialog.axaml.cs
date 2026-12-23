@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Dialogs/ManageServerVersionsDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -23,7 +30,7 @@ public sealed class ServerVersionActionResult
     }
 }
 
-public partial class ManageServerVersionsDialog : Window
+public partial class ManageServerVersionsDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public ManageServerVersionsDialog(IReadOnlyList<ProjectVersionInfo> versions)
     {

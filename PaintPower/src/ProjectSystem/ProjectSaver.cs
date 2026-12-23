@@ -1,4 +1,11 @@
-﻿using Avalonia.Threading;
+/*
+    PaintPower/src/ProjectSystem/ProjectSaver.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia.Threading;
 using PaintPower.FileEditors;
 using System;
 using System.Threading.Tasks;

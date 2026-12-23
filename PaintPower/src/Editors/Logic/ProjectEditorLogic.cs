@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Editors/Logic/ProjectEditorLogic.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +19,7 @@ using PaintPower.Building;
 using PaintPower.Dialogs;
 using PaintPower.FileEditors;
 using PaintPower.ProjectSystem;
-using PaintPower.ProjectSystem.SpriteEditor;
+using PaintPower_VM.VM;
 using PaintPower_VM.VMPanel;
 using Toolbox.Accessibility.Translation;
 using Toolbox.Logging;
@@ -32,7 +39,7 @@ public class ProjectEditorLogic
     public PaintProject? Project { get; private set; }
     public Builder? builder;
     public TempWorkspace Workspace;
-    public FileEditorManager? EditorManager { get; private set; }
+    public FileEditorManager EditorManager { get; private set; }
     public FileEditor? CurrentEditor { get; private set; }
 
     public bool SaveNeeded { get; private set; }
@@ -46,6 +53,12 @@ public class ProjectEditorLogic
 
         HookSpriteEvents();
         HookTranslationEvents();
+
+		NewProject();
+
+		if (Project == null) throw new Exception("Project is null!");
+
+		EditorManager = new FileEditorManager(Project.Workspace);
     }
 
     // Makes the project dirty (needs save)
@@ -65,27 +78,12 @@ public class ProjectEditorLogic
         _view.SpriteManager.SpriteSelected += sprite =>
         {
             if (Project == null) return;
+			if (_view._spriteEditor != null)
+				_view._spriteEditor.SpriteProperties.LoadSprite(sprite);
 
-            _view.SpriteProperties.LoadSprite(sprite);
             SetStatus($"Editing Sprite: {sprite.Name}");
         };
 
-        // Skin selected
-        _view.SpriteProperties.SkinSelected += (sprite, skin) =>
-        {
-            if (Project == null) return;
-
-            // Open the skin editor through MainGUI
-            double w = Project.Metadata.StageWidth ?? 640;
-            double h = Project.Metadata.StageHeight ?? 450;
-
-            var editor = new SkinEditorView(sprite, skin, w, h);
-            OpenSpriteEditor(editor);
-
-
-            SaveNeeded = true;
-            SetStatus($"Editing Skin: {skin.Name}");
-        };
     }
 
     private void HookTranslationEvents()
@@ -96,9 +94,9 @@ public class ProjectEditorLogic
     // ------------------------------------------------------------
     // Project lifecycle
     // ------------------------------------------------------------
-    public async Task NewProject()
+    public async void NewProject()
     {
-        StopRuntime();
+        VmRuntime.current?.Stop();
         SoundEffects.Click.Play();
 
         Project = new PaintProject();
@@ -117,7 +115,8 @@ public class ProjectEditorLogic
 
     public async Task LoadProject(string path, bool isDefaultProject)
     {
-        StopRuntime();
+        VmRuntime.current?.Stop();
+
         try
         {
             await _view.SetProjectLoading(true);
@@ -167,7 +166,7 @@ public class ProjectEditorLogic
             else
             {
                 // The project has failed to load, create a new one
-                await NewProject();
+                NewProject();
             }
         }
         finally
@@ -231,23 +230,7 @@ public class ProjectEditorLogic
 
         ProjectEditor.CurrentProjectEditor.SetUIMode(EditorUIMode.ProjectPlayer);
 
-        StopRuntime();
-
-        // Initialize the runtime for the project
-        var runtime = new PaintProjectRuntime(Session.CurrentBuildSession);
-        var stage = ProjectEditor.CurrentProjectEditor.VmPanelControl.FindControl<StageAreaPart>("StageArea");
-        if (stage == null) throw new InvalidOperationException("StageAreaPart not found.");
-
-        stage.SetRuntimeSprites(runtime.Sprites);
-        // Start the project.
-        runtime.Start();
-
-        _runtimeTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(16)
-        };
-        _runtimeTimer.Tick += (_, _) => stage.UpdateProjectState(runtime.Tick());
-        _runtimeTimer.Start();
+		var stage = ProjectEditor.CurrentProjectEditor.VmPanelControl.FindControl<StageAreaPart>("StageArea") ?? throw new InvalidOperationException("StageAreaPart not found.");
     }
 
     public async Task OpenProjectDialog()
@@ -368,13 +351,12 @@ public class ProjectEditorLogic
     public void CloseProject()
     {
         SoundEffects.Click.Play();
-        StopRuntime();
+        VmRuntime.current?.Stop();
 
         // if (!await AskSaveBeforeClosing())
         // return;
 
         Project = null;
-        EditorManager = null;
         CurrentEditor = null;
         SaveNeeded = false;
         IsNewProject = true;
@@ -426,8 +408,7 @@ public class ProjectEditorLogic
 
         _view.ProjectSettings.SetProject(Project);
         _view.SpriteManager.Initialize(Project);
-        // When sprite or skin changes, mark project dirty
-        _view.SpriteProperties.SkinSelected += (_, _) => SaveNeeded = true;
+
         _window.Title = $"PaintPower - Project - {Project.Metadata.name}";
         SetStatus("Ready");
     }
@@ -899,11 +880,5 @@ public class ProjectEditorLogic
     {
         CloseCurrentEditor();
         _view.CenterHost.Content = editor;
-    }
-
-    private void StopRuntime()
-    {
-        _runtimeTimer?.Stop();
-        _runtimeTimer = null;
     }
 }

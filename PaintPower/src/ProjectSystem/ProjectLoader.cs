@@ -1,4 +1,11 @@
-﻿using System;
+/*
+    PaintPower/src/ProjectSystem/ProjectLoader.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -17,11 +24,14 @@ namespace PaintPower.ProjectSystem;
 
 public class ProjectLoader
 {
+    public static Uri? DefaultProjectAsset { get; set; }
 
     public async Task LoadDefaultProject(PaintProject project, ProjectEditorLogic logic)
     {
         // Embedded ZIP inside the application
-        string path = ResourceKit.Other.Paths.DefaultProject_1;
+        string path = DefaultProjectAsset is null
+            ? ResourceKit.Other.Paths.DefaultProject_1
+            : ResourceKit.Plumber.AssetPipe.PipeOut(DefaultProjectAsset);
 
         Log.QuickLog($"Project path: {path}");
 

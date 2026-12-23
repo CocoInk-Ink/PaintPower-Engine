@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Runtime/primitives/MemoryPrims/MemoryPrimitives.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // MemoryPrimitives.cs
 
 using System;

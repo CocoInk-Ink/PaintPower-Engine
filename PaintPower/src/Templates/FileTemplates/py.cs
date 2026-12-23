@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Templates/FileTemplates/py.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 namespace PaintPower.Templates.FileTemplates;
 
 public class Py : FileTemplate

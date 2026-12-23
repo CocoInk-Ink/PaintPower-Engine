@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VmPanel/ProcessingPanel.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using System.Threading.Tasks;
@@ -51,5 +58,4 @@ public partial class ProcessingPanel : TranslatableControl
         SubheaderText2.Text = text;
         SubheaderText2.InvalidateVisual();
     }
-
 }

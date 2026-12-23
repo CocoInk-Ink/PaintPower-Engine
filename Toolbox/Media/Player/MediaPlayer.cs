@@ -1,4 +1,11 @@
 /*
+    Toolbox/Media/Player/MediaPlayer.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
+/*
     MediaPlayer.cs
     Base class for media players, like: video, audio, etc.
 */

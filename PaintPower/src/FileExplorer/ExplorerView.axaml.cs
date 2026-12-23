@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/FileExplorer/ExplorerView.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -31,6 +38,7 @@ public partial class ExplorerView : TranslatableControl
     private bool _clipboardIsCut = false;
 
     public event Action<string>? FileOpened;
+    public event Action<string, PointerPressedEventArgs>? FileDragStarted;
     public event Action<string>? FolderOpened;
     public event Action? ProjectDirty;
     public event Action<string>? FileRemoved;
@@ -296,6 +304,17 @@ public partial class ExplorerView : TranslatableControl
 
         if (!e.GetCurrentPoint(c).Properties.IsLeftButtonPressed)
             return;
+
+        if (isReadOnly)
+        {
+            if (!row.Item.IsDirectory)
+            {
+                FileDragStarted?.Invoke(row.Item.FullPath, e);
+                e.Handled = true;
+            }
+
+            return;
+        }
 
         _isDragging = true;
         _dragRow = row;
@@ -646,7 +665,7 @@ public partial class ExplorerView : TranslatableControl
 
         var item = row.Item;
 
-        var dialog = new InputDialog("Rename", $"Enter new name for \"{item.Name}\":", item.Name);
+        var dialog = new InputDialog("Rename", Translator.Format("Enter new name for \"{0}\":", item.Name), item.Name);
         var window = MainWindow.window;
         var name = await dialog.ShowAsync(window);
 

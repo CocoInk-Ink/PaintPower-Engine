@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VM/Runtime/Interpreter/Interpreter.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 // File: PaintPower_VM.VM.Runtime.Interpreter/Interpreter.cs
 using System;
 using System.Collections.Generic;

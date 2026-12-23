@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Tools/Converters/BooleanNegationConverter.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;

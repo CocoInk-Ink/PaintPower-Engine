@@ -1,4 +1,11 @@
-﻿using Avalonia;
+/*
+    PaintPower/src/FileEditors/Tools/ScriptEditorTools/RainbowRockRenderer.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;

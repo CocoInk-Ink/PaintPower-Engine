@@ -1,3 +1,10 @@
+/*
+    Toolbox/Keyboard/SKeyPress.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/Toolbox.
+*/
+
 // Easy static version
 
 using Avalonia.Input;

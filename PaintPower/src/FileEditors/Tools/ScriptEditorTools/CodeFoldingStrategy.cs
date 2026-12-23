@@ -1,4 +1,11 @@
-﻿using AvaloniaEdit.Document;
+/*
+    PaintPower/src/FileEditors/Tools/ScriptEditorTools/CodeFoldingStrategy.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Folding;
 using System.Collections.Generic;
 

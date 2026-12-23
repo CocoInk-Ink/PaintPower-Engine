@@ -41,15 +41,17 @@
                 Grid.Row="1"
                 Grid.Column="0"
                 Margin="4"
-                Background="#202020"
+                Background="{DynamicResource MainBackgroundDark}"
                 BorderBrush="#404040"
                 BorderThickness="1"
-                HorizontalAlignment="Center" VerticalAlignment="Center">
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
             <Canvas x:Name="AnimationCanvas"
                     Background="#ECECEC"
                     PointerPressed="OnCanvasPointerPressed"
                     PointerMoved="OnCanvasPointerMoved"
                     PointerReleased="OnCanvasPointerReleased"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
                     Width="{Binding CanvasWidth}"
                     Height="{Binding CanvasHeight}"
                     x:CompileBindings="False"
@@ -68,7 +70,7 @@
         <GridSplitter Grid.Row="1"
                       Grid.Column="1"
                       ResizeDirection="Columns"
-                      Background="#505050"
+                      Background="{DynamicResource SplitterColor}"
                       Width="4"/>
 
                       <!--<Button Content="Import SVG" Click="OnImportSvgClicked" Margin="0,8,0,0"/>-->

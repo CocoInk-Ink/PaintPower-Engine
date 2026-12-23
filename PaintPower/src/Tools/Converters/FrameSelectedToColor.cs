@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/Tools/Converters/FrameSelectedToColor.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 using System;
 using Avalonia.Data.Converters;
 using Avalonia.Media;

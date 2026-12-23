@@ -1,3 +1,10 @@
+/*
+    PaintPower-VM/VmPanel/TopBarStagePart.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower-VM.
+*/
+
 using System;
 using Avalonia.Controls;
 using Toolbox;
@@ -6,16 +13,20 @@ namespace PaintPower_VM.VMPanel;
 
 public partial class TopBarStagePart : TranslatableControl
 {
-    public event Action? PlayClicked;
-    public event Action? StopClicked;
-    public event Action? FullscreenClicked;
 
-    public TopBarStagePart()
-    {
-        InitializeComponent();
+	private bool isRunning;
+	public event Action? FullscreenClicked;
 
-        GreenFlagButton.Click += (_, _) => PlayClicked?.Invoke();
-        StopButton.Click += (_, _) => StopClicked?.Invoke();
-        FullscreenButton.Click += (_, _) => FullscreenClicked?.Invoke();
-    }
+	public TopBarStagePart()
+	{
+		InitializeComponent();
+
+		FullscreenButton.Click += (_, _) =>
+			FullscreenClicked?.Invoke();
+	}
+
+	public void SetTouchable(bool isTouchable)
+	{
+		this.IsHitTestVisible = isTouchable;
+	}
 }

@@ -1,4 +1,11 @@
-﻿using Avalonia.Media.Imaging;
+/*
+    PaintPower/src/FileEditors/Tools/PaintEditorTools/Layer.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using Avalonia.Media.Imaging;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 

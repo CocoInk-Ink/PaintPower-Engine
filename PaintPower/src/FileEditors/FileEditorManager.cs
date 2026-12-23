@@ -1,4 +1,11 @@
-﻿// FileEditorManager.cs
+/*
+    PaintPower/src/FileEditors/FileEditorManager.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+// FileEditorManager.cs
 
 using System;
 using System.IO;

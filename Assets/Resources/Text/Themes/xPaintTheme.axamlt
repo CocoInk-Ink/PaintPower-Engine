@@ -16,17 +16,17 @@
 
 	<x:String x:Key="BrandName">xPaint</x:String>
 
-	<x:String x:Key="BrandVersion">Alpha 1.0.0.0</x:String>
+	<x:String x:Key="BrandVersion">Beta 1.0.0.0</x:String>
 	<x:String x:Key="PoweredByText">powered by: </x:String>
 
 	<x:String x:Key="EngineName">PaintPower Engine</x:String>
 
 	<!-- Brand version (optional) -->
-	<x:String x:Key="EngineVersion">Pre-Alpha 3.0.0.0</x:String>
+	<x:String x:Key="EngineVersion">Alpha 1.0.0.0</x:String>
 
 	<!-- Brand logo (optional) -->
 	<!-- If xPaint overrides this with its own logo, the UI switches automatically -->
-	<Bitmap x:Key="BrandLogo">avares://Assets/Resources/Images/UI/xPaint Logo.png</Bitmap>
+	<Bitmap x:Key="BrandLogo">avares://Assets/Resources/Images/UI/Paint Logo.jpg</Bitmap>
 
 	<!-- ========================================================= -->
 	<!-- CONVERTERS -->
@@ -57,7 +57,7 @@
 	<Color x:Key="LeftPanelBackgroundColor">#252525</Color>
 
 	<!-- Splitter -->
-	<Color x:Key="SplitterColorValue">#505050</Color>
+	<Color x:Key="SplitterColorValue">#0a7e9a</Color>
 
 	<!-- ========================================================= -->
 	<!-- BRUSHES -->

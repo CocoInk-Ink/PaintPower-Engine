@@ -1,3 +1,10 @@
+/*
+    PaintPower/src/FileExplorer/ExplorerRow.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
 // ExplorerRow.cs
 
 using System;

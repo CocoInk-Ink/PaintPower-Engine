@@ -109,6 +109,436 @@ msgstr "Importar"
 msgid "Export"
 msgstr "Exportar"
 
+# Remaining application UI
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Add Layer"
+msgstr "Añadir capa"
+
+msgid "Add variable"
+msgstr "Añadir variable"
+
+msgid "Advanced"
+msgstr "Avanzado"
+
+msgid "After clicking 'Proceed', the app will unpack it's things and prepare for use."
+msgstr "Al hacer clic en 'Continuar', la aplicación descomprimirá sus archivos y se preparará para usarse."
+
+msgid "Animation Editor"
+msgstr "Editor de animación"
+
+msgid "Assets"
+msgstr "Recursos"
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Brush Color"
+msgstr "Color del pincel"
+
+msgid "Brush Opacity"
+msgstr "Opacidad del pincel"
+
+msgid "Brush Size"
+msgstr "Tamaño del pincel"
+
+msgid "Brush Sizes:"
+msgstr "Tamaños de pincel:"
+
+msgid "Brushes and Colors"
+msgstr "Pinceles y colores"
+
+msgid "Bucket"
+msgstr "Relleno"
+
+msgid "Cancel/Don't Link"
+msgstr "Cancelar/No vincular"
+
+msgid "Canvas Size"
+msgstr "Tamaño del lienzo"
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Choose a version to replace or delete."
+msgstr "Elige una versión para reemplazar o eliminar."
+
+msgid "Choose File"
+msgstr "Elegir archivo"
+
+msgid "Click 'Proceed' to continue."
+msgstr "Haz clic en 'Continuar' para seguir."
+
+msgid "Click Add or drag a block. Statements go on an empty line inside an event or function. In safe mode, click a variable or function name to rename it."
+msgstr "Haz clic en Añadir o arrastra un bloque. Coloca las instrucciones en una línea vacía dentro de un evento o función. En el modo seguro, haz clic en el nombre de una variable o función para cambiarlo."
+
+msgid "Color"
+msgstr "Color"
+
+msgid "Contributors"
+msgstr "Colaboradores"
+
+msgid "Create a new file"
+msgstr "Crear un archivo nuevo"
+
+msgid "Create New"
+msgstr "Crear nuevo"
+
+msgid "Delete version"
+msgstr "Eliminar versión"
+
+msgid "Don't Save"
+msgstr "No guardar"
+
+msgid "Elements"
+msgstr "Elementos"
+
+msgid "Enable safe syntax"
+msgstr "Activar sintaxis segura"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "Enter a file name (without extension):"
+msgstr "Introduce un nombre de archivo (sin extensión):"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Fit Canvas"
+msgstr "Ajustar lienzo"
+
+msgid "Frames"
+msgstr "Fotogramas"
+
+msgid "General"
+msgstr "General"
+
+msgid "Go"
+msgstr "Ir"
+
+msgid "Height"
+msgstr "Altura"
+
+msgid "Hide syntax panel"
+msgstr "Ocultar panel de sintaxis"
+
+msgid "Instance/Safe Name"
+msgstr "Nombre de instancia/seguro"
+
+msgid "Layers"
+msgstr "Capas"
+
+msgid "Link before uploading?"
+msgstr "¿Vincular antes de subir?"
+
+msgid "Link Existing"
+msgstr "Vincular existente"
+
+msgid "Lock"
+msgstr "Bloquear"
+
+msgid "Login"
+msgstr "Iniciar sesión"
+
+msgid "Loop"
+msgstr "Repetir"
+
+msgid "Manage Server Versions"
+msgstr "Administrar versiones del servidor"
+
+msgid "Modified: -"
+msgstr "Modificado: -"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name: -"
+msgstr "Nombre: -"
+
+msgid "On GitHub"
+msgstr "En GitHub"
+
+msgid "Import SVG"
+msgstr "Importar SVG"
+
+msgid "New Project"
+msgstr "Nuevo proyecto"
+
+msgid "Number"
+msgstr "Número"
+
+msgid "Onion Skin"
+msgstr "Papel cebolla"
+
+msgid "Onion Skin (Future)"
+msgstr "Papel cebolla (futuro)"
+
+msgid "Onion Skin (Past)"
+msgstr "Papel cebolla (anterior)"
+
+msgid "Opacity"
+msgstr "Opacidad"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open File"
+msgstr "Abrir archivo"
+
+msgid "Open Folder"
+msgstr "Abrir carpeta"
+
+msgid "PaintScript blocks"
+msgstr "Bloques de PaintScript"
+
+msgid "PaintScript Version"
+msgstr "Versión de PaintScript"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Path: -"
+msgstr "Ruta: -"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "Proceed"
+msgstr "Continuar"
+
+msgid "Project Author"
+msgstr "Autor del proyecto"
+
+msgid "Project Description"
+msgstr "Descripción del proyecto"
+
+msgid "Project Info"
+msgstr "Información del proyecto"
+
+msgid "Project Name"
+msgstr "Nombre del proyecto"
+
+msgid "Project Settings"
+msgstr "Configuración del proyecto"
+
+msgid "Project Version"
+msgstr "Versión del proyecto"
+
+msgid "Properties"
+msgstr "Propiedades"
+
+msgid "Ready"
+msgstr "Listo"
+
+msgid "Remember to save your work!:"
+msgstr "¡Recuerda guardar tu trabajo!"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Remove Layer"
+msgstr "Quitar capa"
+
+msgid "Replace source"
+msgstr "Reemplazar origen"
+
+msgid "Replacing a version uploads the currently open project as its new source."
+msgstr "Al reemplazar una versión, el proyecto abierto se subirá como su nuevo origen."
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Rotation"
+msgstr "Rotación"
+
+msgid "Save As"
+msgstr "Guardar como"
+
+msgid "Scale X"
+msgstr "Escala X"
+
+msgid "Scale Y"
+msgstr "Escala Y"
+
+msgid "Search..."
+msgstr "Buscar..."
+
+msgid "Select"
+msgstr "Seleccionar"
+
+msgid "Select a file type or enter your own:"
+msgstr "Selecciona un tipo de archivo o escribe uno:"
+
+msgid "Select a project from your MyStuff folder:"
+msgstr "Selecciona un proyecto de tu carpeta MyStuff:"
+
+msgid "Select your language"
+msgstr "Selecciona tu idioma"
+
+msgid "Selected Symbol:"
+msgstr "Símbolo seleccionado:"
+
+msgid "Sign In"
+msgstr "Iniciar sesión"
+
+msgid "Skin Editor"
+msgstr "Editor de skins"
+
+msgid "Skins"
+msgstr "Skins"
+
+msgid "Sprite Explorer"
+msgstr "Explorador de sprites"
+
+msgid "Sprite Name"
+msgstr "Nombre del sprite"
+
+msgid "Sprite Properties"
+msgstr "Propiedades del sprite"
+
+msgid "Stage Size"
+msgstr "Tamaño del escenario"
+
+msgid "String"
+msgstr "Cadena"
+
+msgid "Boolean"
+msgstr "Booleano"
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Global"
+msgstr "Global"
+
+msgid "Private"
+msgstr "Privado"
+
+msgid "Public"
+msgstr "Público"
+
+msgid "Constant"
+msgstr "Constante"
+
+msgid "Switch"
+msgstr "Cambiar"
+
+msgid "Switch editor?"
+msgstr "¿Cambiar de editor?"
+
+msgid "Switching or reloading editors, sprites, files, or other tabs/assets may cause data loss. Make sure to save the current file by clicking the 'Save' button in the current editor. Do you want to continue?"
+msgstr "Cambiar o volver a cargar editores, sprites, archivos u otras pestañas o recursos puede provocar la pérdida de datos. Guarda el archivo actual con el botón 'Guardar'. ¿Quieres continuar?"
+
+msgid "Thank you for choosing PaintPower. Let's get everything set up."
+msgstr "Gracias por elegir PaintPower. Vamos a configurarlo todo."
+
+msgid "The xPaint Project"
+msgstr "El proyecto xPaint"
+
+msgid "This project is not linked."
+msgstr "Este proyecto no está vinculado."
+
+msgid "Thumbnail"
+msgstr "Miniatura"
+
+msgid "Tools:"
+msgstr "Herramientas:"
+
+msgid "Unlink"
+msgstr "Desvincular"
+
+msgid "Upload version"
+msgstr "Subir versión"
+
+msgid "Username"
+msgstr "Nombre de usuario"
+
+msgid "Variable name"
+msgstr "Nombre de la variable"
+
+msgid "Variables"
+msgstr "Variables"
+
+msgid "Version 0.1"
+msgstr "Versión 0.1"
+
+msgid "Welcome to PaintPower"
+msgstr "Bienvenido a PaintPower"
+
+msgid "Welcome to PaintPower!"
+msgstr "¡Bienvenido a PaintPower!"
+
+msgid "Width"
+msgstr "Anchura"
+
+msgid "Z Index"
+msgstr "Índice Z"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Close Project"
+msgstr "Cerrar proyecto"
+
+msgid "Download project from server"
+msgstr "Descargar proyecto del servidor"
+
+msgid "Manage server versions"
+msgstr "Administrar versiones del servidor"
+
+msgid "Logout"
+msgstr "Cerrar sesión"
+
+msgid "Build Project"
+msgstr "Compilar proyecto"
+
+msgid "Loading Project"
+msgstr "Cargando proyecto"
+
+msgid "Building Project"
+msgstr "Compilando proyecto"
+
+msgid "Enter custom extension"
+msgstr "Introduce una extensión personalizada"
+
+msgid "Enter a file extension (with dot):"
+msgstr "Introduce una extensión de archivo (con el punto):"
+
+msgid "Rename variable"
+msgstr "Cambiar nombre de variable"
+
+msgid "Enter a new name for '{0}'."
+msgstr "Introduce un nuevo nombre para '{0}'."
+
+msgid "Enter folder name:"
+msgstr "Introduce el nombre de la carpeta:"
+
+msgid "Could not paste item"
+msgstr "No se pudo pegar el elemento"
+
+msgid "Rename sprite"
+msgstr "Cambiar nombre del sprite"
+
+msgid "Enter new name for \"{0}\":"
+msgstr "Introduce un nuevo nombre para \"{0}\":"
+
+msgid "Are you sure you want to delete {0}?"
+msgstr "¿Seguro que quieres eliminar {0}?"
+
+msgid "This cannot be recovered after deletion."
+msgstr "No se podrá recuperar después de eliminarlo."
+
+msgid "Invalid name"
+msgstr "Nombre no válido"
+
+msgid "Please enter a different name."
+msgstr "Introduce otro nombre."
+
 msgid "Version"
 msgstr "Versión"
 

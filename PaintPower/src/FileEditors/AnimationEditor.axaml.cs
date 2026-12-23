@@ -1,4 +1,11 @@
-﻿// AnimationEditor.axaml.cs
+/*
+    PaintPower/src/FileEditors/AnimationEditor.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+// AnimationEditor.axaml.cs
 
 using System;
 using System.Collections.Generic;
@@ -569,11 +576,19 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
 
     public void OnFitCanvas(object? sender, RoutedEventArgs e)
     {
-        for (int i = 0; i < 10; i++)
-        {
-            CanvasWidth = CanvasArea.Bounds.Width;
-            CanvasHeight = CanvasArea.Bounds.Height;
-        }
+        var bounds = CanvasArea.Bounds;
+        var border = CanvasArea.BorderThickness;
+        var availableWidth = bounds.Width - border.Left - border.Right;
+        var availableHeight = bounds.Height - border.Top - border.Bottom;
+
+        if (!double.IsFinite(availableWidth) ||
+            !double.IsFinite(availableHeight) ||
+            availableWidth <= 0 ||
+            availableHeight <= 0)
+            return;
+
+        CanvasWidth = availableWidth;
+        CanvasHeight = availableHeight;
     }
 
     private void BuildInitialFrames()

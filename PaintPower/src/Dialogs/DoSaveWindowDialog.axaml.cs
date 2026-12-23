@@ -1,4 +1,11 @@
-﻿using System.Threading.Tasks;
+/*
+    PaintPower/src/Dialogs/DoSaveWindowDialog.axaml.cs
+    Copyright (c) 2026 CocoInk Software.
+
+    The xPaint Project, PaintPower Engine/PaintPower.
+*/
+
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -6,7 +13,7 @@ using Toolbox.Accessibility.Translation;
 
 namespace PaintPower.Dialogs;
 
-public partial class DoSaveWindowDialog : Window
+public partial class DoSaveWindowDialog : Toolbox.Accessibility.Translation.TranslatableWindow
 {
     public DoSaveWindowDialog()
     {

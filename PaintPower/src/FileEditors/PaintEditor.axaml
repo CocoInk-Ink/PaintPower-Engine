@@ -106,7 +106,7 @@
 			<!-- RESIZER -->
 			<GridSplitter Grid.Column="2"
 			  Width="5"
-			  Background="#606060"
+			  Background="{DynamicResource SplitterColor}"
 			  ResizeDirection="Columns"
 			  ResizeBehavior="PreviousAndNext"
 			  HorizontalAlignment="Stretch"/>
