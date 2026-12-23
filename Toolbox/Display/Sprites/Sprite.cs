@@ -20,6 +20,8 @@ namespace Toolbox.Display.Sprites
 {
     public class Sprite : DIItem, IDisposable
     {
+        private const double SkinElementBaseScale = 0.5;
+
         public string Name { get; set; } = "";
         public string InstanceName { get; set; } = "";
 
@@ -198,8 +200,37 @@ namespace Toolbox.Display.Sprites
             if (skin == null)
                 return;
 
-            int w = (int)StageWidth;
-            int h = (int)StageHeight;
+            var renderItems = new List<(RuntimeSkinElement Element, Graphic Graphic)>();
+            foreach (var elem in skin.Elements.OrderBy(e => e.ZIndex))
+            {
+                if (elem is RuntimeImageElement img && img.Graphic != null)
+                {
+                    renderItems.Add((elem, img.Graphic));
+                }
+                else if (elem is RuntimeVideoElement vid)
+                {
+                    vid.Player?.WithCurrentFrame(frame => renderItems.Add((elem, frame)));
+                }
+            }
+
+            double halfWidth = 0;
+            double halfHeight = 0;
+            foreach (var (elem, graphic) in renderItems)
+            {
+                double radians = (90.0 - elem.Rotation) * System.Math.PI / 180.0;
+                double cos = System.Math.Abs(System.Math.Cos(radians));
+                double sin = System.Math.Abs(System.Math.Sin(radians));
+                double scaledWidth = graphic.Width * System.Math.Abs(elem.ScaleX * SkinElementBaseScale);
+                double scaledHeight = graphic.Height * System.Math.Abs(elem.ScaleY * SkinElementBaseScale);
+                double extentX = (scaledWidth * cos + scaledHeight * sin) / 2.0;
+                double extentY = (scaledWidth * sin + scaledHeight * cos) / 2.0;
+
+                halfWidth = System.Math.Max(halfWidth, System.Math.Abs(elem.x) + extentX);
+                halfHeight = System.Math.Max(halfHeight, System.Math.Abs(elem.y) + extentY);
+            }
+
+            int w = System.Math.Max(1, (int)System.Math.Ceiling(halfWidth * 2));
+            int h = System.Math.Max(1, (int)System.Math.Ceiling(halfHeight * 2));
 
             // Create a temporary render target
             var target = new RenderTarget2D(w, h);
@@ -208,38 +239,19 @@ namespace Toolbox.Display.Sprites
             // Clear transparent
             renderer.Clear(0x00000000);
 
-            // Draw each element in Z order
-            foreach (var elem in skin.Elements.OrderBy(e => e.ZIndex))
+            foreach (var (elem, graphic) in renderItems)
             {
-                double finalX = elem.x + w / 2;
+                double finalX = elem.x + w / 2.0;
                 double finalY = h / 2.0 - elem.y;
 
-                if (elem is RuntimeImageElement img)
-                {
-                    if (img.Graphic != null)
-                    {
-                        renderer.DrawGraphic(
-                            img.Graphic,
-                            (int)(finalX - img.Graphic.Width / 2.0),
-                            (int)(finalY - img.Graphic.Height / 2.0),
-                            (float)elem.Rotation,
-                            (float)elem.ScaleX,
-                            (float)elem.ScaleY
-                        );
-                    }
-                }
-                else if (elem is RuntimeVideoElement vid)
-                {
-                    vid.Player?.WithCurrentFrame(frame =>
-                        renderer.DrawGraphic(
-                            frame,
-                            (int)(finalX - frame.Width / 2.0),
-                            (int)(finalY - frame.Height / 2.0),
-                            (float)elem.Rotation,
-                            (float)elem.ScaleX,
-                            (float)elem.ScaleY
-                        ));
-                }
+                renderer.DrawGraphic(
+                    graphic,
+                    (int)(finalX - graphic.Width / 2.0),
+                    (int)(finalY - graphic.Height / 2.0),
+                    (float)elem.Rotation,
+                    (float)(elem.ScaleX * SkinElementBaseScale),
+                    (float)(elem.ScaleY * SkinElementBaseScale)
+                );
             }
 
             // Convert RenderTarget2D → Graphic
