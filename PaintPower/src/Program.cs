@@ -21,7 +21,8 @@ class Program
     [STAThread]
     public static void Main(string[] args) {
 		PaintApplication.State = ApplicationState.PaintPower_Engine;
-        PaintPower_Engine.Startup(args);
+        PaintPower_Engine.App = new PaintPower_Engine();
+        PaintPower_Engine.App.Startup(args);
     }
 
 

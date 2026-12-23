@@ -34,16 +34,18 @@ namespace PaintPower;
 /// <summary>
 /// This should become the main hook for the entire application.
 /// </summary>
-public static partial class PaintPower_Engine
+public partial class PaintPower_Engine
 {
+
+    public static PaintPower_Engine App { get; set; }
 
     // Main window and desktop lifetime references.
     private static MainWindow _window;
     private static IClassicDesktopStyleApplicationLifetime _desktop;
 
     // Public accessors for the main window and desktop lifetime.
-    public static MainWindow Window { get => (_window != null) ? _window : throw new Exception("Window is null."); private set => _window = value ?? throw new Exception("Window is null."); }
-    public static IClassicDesktopStyleApplicationLifetime Desktop { get => (_desktop != null) ? _desktop : throw new InvalidOperationException("Desktop lifetime is null."); private set => _desktop = value ?? throw new InvalidOperationException("Desktop lifetime is null."); }
+    public static MainWindow Window { get => (_window != null) ? _window : throw new Exception("Window is null."); protected set => _window = value ?? throw new Exception("Window is null."); }
+    public static IClassicDesktopStyleApplicationLifetime Desktop { get => (_desktop != null) ? _desktop : throw new InvalidOperationException("Desktop lifetime is null."); protected set => _desktop = value ?? throw new InvalidOperationException("Desktop lifetime is null."); }
 
     public static string Version => $"Pre-Alpha 2.1.0.0 build {new Time().getBuildTime()}";
     public static string? StartupProjectPath { get; set; }
@@ -55,7 +57,7 @@ public static partial class PaintPower_Engine
     /// <summary>
     /// Entry point method
     /// </summary>
-    public static void Startup(string[] args)
+    public virtual void Startup(string[] args)
     {
 
         /// Main setup section for the application.
@@ -108,7 +110,7 @@ public static partial class PaintPower_Engine
         Desktop.MainWindow = firstLaunchWindow;
     }
 
-    private static MainWindow CreateMainWindow(string[]? args)
+    protected static MainWindow CreateMainWindow(string[]? args)
     {
         Window = new MainWindow();
 
