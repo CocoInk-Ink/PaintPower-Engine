@@ -48,6 +48,7 @@ public partial class SpriteEditorView : SpriteEditor
     private bool _switchPromptOpen;
 
     public event Action? SkinChanged;
+    public event Action<PaintSprite>? ThumbnailUpdated;
 
     public SpriteEditorView(
         PaintSprite sprite,
@@ -59,6 +60,7 @@ public partial class SpriteEditorView : SpriteEditor
         InitializeComponent();
         _activeMainTabIndex = MainTabs.SelectedIndex;
 
+        SpriteProperties.ThumbnailUpdated += sprite => ThumbnailUpdated?.Invoke(sprite);
         SpriteProperties.LoadSprite(sprite);
 
         _sprite = sprite;

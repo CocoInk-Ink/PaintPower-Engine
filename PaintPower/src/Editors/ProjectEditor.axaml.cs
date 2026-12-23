@@ -49,6 +49,7 @@ public partial class ProjectEditor : Editor
 				Logic.EditorManager,
 				project?.Metadata.StageWidth ?? 640,
 				project?.Metadata.StageHeight ?? 450);
+			_spriteEditor.ThumbnailUpdated += SpriteManager.RefreshThumbnail;
 			_spriteEditor.SkinChanged += Logic.DirtyProject;
 			Logic.OpenSpriteEditor(_spriteEditor);
 		};

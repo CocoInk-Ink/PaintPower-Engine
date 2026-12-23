@@ -20,6 +20,8 @@ namespace PaintPower.ProjectSystem.SpriteEditor
     {
         private PaintSprite? _sprite;
 
+        public event Action<PaintSprite>? ThumbnailUpdated;
+
         public SpritePropertiesView()
         {
             InitializeComponent();
@@ -37,34 +39,6 @@ namespace PaintPower.ProjectSystem.SpriteEditor
 
             NameBox.Text = sprite.Name;
             InstanceNameBox.Text = sprite.InstanceName ?? "";
-
-            LoadThumbnail();
-        }
-
-        private void LoadThumbnail()
-        {
-            if (_sprite == null)
-            {
-                ThumbnailImage.Source = null;
-                return;
-            }
-
-            try
-            {
-                if (File.Exists(_sprite.ThumbnailPath) &&
-                    new FileInfo(_sprite.ThumbnailPath).Length > 0)
-                {
-                    ThumbnailImage.Source = new Bitmap(_sprite.ThumbnailPath);
-                }
-                else
-                {
-                    ThumbnailImage.Source = null;
-                }
-            }
-            catch
-            {
-                ThumbnailImage.Source = null;
-            }
         }
 
         // ---------------------------------------------------------
@@ -125,7 +99,7 @@ namespace PaintPower.ProjectSystem.SpriteEditor
                     }
                 }
 
-                ThumbnailImage.Source = new Bitmap(_sprite.ThumbnailPath);
+                ThumbnailUpdated?.Invoke(_sprite);
             }
             catch (Exception ex)
             {

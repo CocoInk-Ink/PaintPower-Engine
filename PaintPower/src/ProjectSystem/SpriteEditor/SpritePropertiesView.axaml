@@ -11,12 +11,6 @@
                 <TextBlock Text="Instance/Safe Name" Foreground="White" FontSize="14" />
                 <TextBox x:Name="InstanceNameBox" Background="#404040" Foreground="White" BorderBrush="#7c8083" />
                 <Separator />
-                <Separator />
-                <!-- Thumbnail Preview -->
-                <TextBlock Text="Thumbnail" Foreground="White" FontSize="14" />
-                <Border Background="#101010" BorderBrush="#404040" BorderThickness="1" Padding="4">
-                    <Image x:Name="ThumbnailImage" Stretch="Uniform" />
-                </Border>
             </StackPanel>
         </ScrollViewer>
     </Border>

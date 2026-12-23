@@ -1,5 +1,6 @@
 ﻿<UserControl xmlns="https://github.com/avaloniaui"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:spriteEditor="clr-namespace:PaintPower.ProjectSystem.SpriteEditor"
 			 x:Class="PaintPower.ProjectSystem.SpriteEditor.SpriteManagerView">
 
 	<Border Background="#303030" Padding="8">
@@ -59,15 +60,9 @@
 					</StackPanel>
 				</StackPanel>
 
-				<!-- Sprite List -->
+				<!-- Sprite Cards -->
 				<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-					<ListBox x:Name="SpriteList"
-							 Background="#202020"
-							 BorderBrush="#404040"
-							 BorderThickness="1"
-							 Foreground="White"
-							 SelectionChanged="OnSpriteSelected"
-							 DoubleTapped="OnSpriteDoubleTapped"/>
+					<spriteEditor:SpriteCardList x:Name="SpriteList"/>
 				</ScrollViewer>
 			</Grid>
 		</Grid>

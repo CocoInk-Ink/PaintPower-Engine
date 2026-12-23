@@ -29,7 +29,9 @@ public partial class SpriteManagerView : TranslatableControl
     public SpriteManagerView()
     {
         InitializeComponent();
-        SpriteList.ItemsSource = Sprites;
+        SpriteList.Sprites = Sprites;
+        SpriteList.SpriteSelected += OnSpriteSelected;
+        SpriteList.SpriteDoubleTapped += OnSpriteDoubleTapped;
     }
 
     private string translate(string s)
@@ -58,17 +60,20 @@ public partial class SpriteManagerView : TranslatableControl
             Sprites.Add(sprite);
     }
 
-    private void OnSpriteSelected(object? sender, SelectionChangedEventArgs e)
+    public void RefreshThumbnail(PaintSprite sprite)
     {
-        if (_project == null) return;
-        if (SpriteList.SelectedItem is PaintSprite sprite)
+        SpriteList.RefreshThumbnail(sprite);
+    }
+
+    private void OnSpriteSelected(PaintSprite sprite)
+    {
+        if (_project != null)
             SpriteSelected?.Invoke(sprite);
     }
 
-    private void OnSpriteDoubleTapped(object? sender, RoutedEventArgs e)
+    private void OnSpriteDoubleTapped(PaintSprite sprite)
     {
-        if (_project == null) return;
-        if (SpriteList.SelectedItem is PaintSprite sprite)
+        if (_project != null)
             SpriteSelected?.Invoke(sprite);
     }
 
@@ -108,7 +113,7 @@ public partial class SpriteManagerView : TranslatableControl
 
     private void OnImportSprite(object? sender, RoutedEventArgs e)
     {
-        if (SpriteList.SelectedItem is PaintSprite sprite)
+        if (SpriteList.SelectedSprite is PaintSprite sprite)
         {
             // TODO: Implement .pSprite import
         }
@@ -116,7 +121,7 @@ public partial class SpriteManagerView : TranslatableControl
 
     private void OnExportSprite(object? sender, RoutedEventArgs e)
     {
-        if (SpriteList.SelectedItem is PaintSprite sprite)
+        if (SpriteList.SelectedSprite is PaintSprite sprite)
         {
             // TODO: Implement .pSprite export
         }
@@ -125,7 +130,7 @@ public partial class SpriteManagerView : TranslatableControl
     private void OnDuplicateSprite(object? sender, RoutedEventArgs e)
     {
         if (_project == null) return;
-        if (SpriteList.SelectedItem is not PaintSprite sprite)
+        if (SpriteList.SelectedSprite is not PaintSprite sprite)
             return;
 
         // Duplicate the sprite
@@ -139,7 +144,7 @@ public partial class SpriteManagerView : TranslatableControl
     private async void OnDeleteSprite(object? sender, RoutedEventArgs e)
     {
         if (_project == null) return;
-        if (SpriteList.SelectedItem is PaintSprite sprite)
+        if (SpriteList.SelectedSprite is PaintSprite sprite)
         {
             var dialog = new DeletionConfirmationDialog();
             var window = MainWindow.window;
@@ -155,7 +160,7 @@ public partial class SpriteManagerView : TranslatableControl
 
     private async void OnRenameSprite(object? sender, RoutedEventArgs e)
     {
-        if (SpriteList.SelectedItem is not PaintSprite sprite)
+        if (SpriteList.SelectedSprite is not PaintSprite sprite)
             return;
 
         bool isValid = false;
