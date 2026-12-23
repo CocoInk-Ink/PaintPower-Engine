@@ -96,7 +96,7 @@ public partial class PaintPower_Engine
 #endif
     }
 
-    public static void CreateFirstRunWindow(string[]? args)
+    public virtual void CreateFirstRunWindow(string[]? args)
     {
         Log.QuickLog("First run or damaged data detected.");
         var firstLaunchWindow = new FirstLaunchWindow();
