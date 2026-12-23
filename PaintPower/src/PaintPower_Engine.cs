@@ -47,7 +47,7 @@ public partial class PaintPower_Engine
     public static MainWindow Window { get => (_window != null) ? _window : throw new Exception("Window is null."); protected set => _window = value ?? throw new Exception("Window is null."); }
     public static IClassicDesktopStyleApplicationLifetime Desktop { get => (_desktop != null) ? _desktop : throw new InvalidOperationException("Desktop lifetime is null."); protected set => _desktop = value ?? throw new InvalidOperationException("Desktop lifetime is null."); }
 
-    public static string Version => $"Pre-Alpha 2.1.0.0 build {new Time().getBuildTime()}";
+    public static string Version => $"Alpha 1.0.0.0 build {new Time().getBuildTime()}";
     public static string? StartupProjectPath { get; set; }
 
     public static string SelectedLanguage => Translator.lang ?? "en";
