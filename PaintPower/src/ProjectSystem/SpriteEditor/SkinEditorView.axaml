@@ -54,8 +54,6 @@
                         Background="{DynamicResource CheckerboardBackground}"
                         ClipToBounds="True">
                     <Canvas x:Name="Viewport"
-                            Width="{Binding Path=StageWidth, Mode=OneWay}"
-                            Height="{Binding Path=StageHeight, Mode=OneWay}"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             PointerPressed="OnPointerDown"

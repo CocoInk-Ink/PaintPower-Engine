@@ -74,10 +74,11 @@ public partial class SkinEditorView : SpriteEditor
     private double _gestureStartScaleY;
     private double _gestureBaseWidth;
     private double _gestureBaseHeight;
+    private bool _isSnappingToCenter;
 
-    private double GetCenterX() => _stageWidth / 2.0;
+    private double GetCenterX() => Viewport.Width / 2.0;
 
-    private double GetCenterY() => _stageHeight / 2.0;
+    private double GetCenterY() => Viewport.Height / 2.0;
 
 
     // Manual drag from asset list
@@ -104,9 +105,6 @@ public partial class SkinEditorView : SpriteEditor
         _stageWidth = stageWidth;
         _stageHeight = stageHeight;
 
-        Viewport.Width = stageWidth;
-        Viewport.Height = stageHeight;
-
         _sprite = sprite;
         _skin = skin;
 
@@ -129,6 +127,7 @@ public partial class SkinEditorView : SpriteEditor
         };
 
         UpdateViewportZoom();
+        ViewportScrollViewer.SizeChanged += (_, _) => UpdateViewportZoom();
 
         NameBox.LostFocus += OnPropertyChanged;
         XBox.LostFocus += OnPropertyChanged;
@@ -369,7 +368,7 @@ public partial class SkinEditorView : SpriteEditor
                 var (w, h) = GetElementDisplaySize(elem);
 
                 double sx = GetCenterX() + elem.Transform.X;
-                double sy = GetCenterY() + elem.Transform.Y;
+                double sy = GetCenterY() - elem.Transform.Y;
 
                 var screenW = w;
                 var screenH = h;
@@ -392,7 +391,7 @@ public partial class SkinEditorView : SpriteEditor
             {
                 var (w, h) = GetElementDisplaySize(_selectedElement);
                 var sx = GetCenterX() + _selectedElement.Transform.X;
-                var sy = GetCenterY() + _selectedElement.Transform.Y;
+                var sy = GetCenterY() - _selectedElement.Transform.Y;
                 var screenW = w;
                 var screenH = h;
 
@@ -412,7 +411,7 @@ public partial class SkinEditorView : SpriteEditor
     private void DrawGizmos(DrawingContextWrapper ctx, SkinElement elem)
     {
         double cx = GetCenterX() + (elem.Transform.X);
-        double cy = GetCenterY() + (elem.Transform.Y);
+        double cy = GetCenterY() - elem.Transform.Y;
 
         var (w, h) = GetElementDisplaySize(elem);
         double screenW = w;
@@ -434,7 +433,7 @@ public partial class SkinEditorView : SpriteEditor
     private GizmoMode HitTestGizmo(Point mouse, SkinElement elem)
     {
         double cx = GetCenterX() + (elem.Transform.X);
-        double cy = GetCenterY() + (elem.Transform.Y);
+        double cy = GetCenterY() - elem.Transform.Y;
 
         var (w, h) = GetElementDisplaySize(elem);
         double screenW = w;
@@ -500,14 +499,28 @@ public partial class SkinEditorView : SpriteEditor
 
     private void DrawCenterCross(DrawingContextWrapper ctx)
     {
-
-        double size = 16;
-
         double cx = GetCenterX();
         double cy = GetCenterY();
+        bool centered = _selectedElement != null &&
+            Math.Abs(_selectedElement.Transform.X) < 0.001 &&
+            Math.Abs(_selectedElement.Transform.Y) < 0.001;
+        var originColor = _isSnappingToCenter || centered ? Colors.Blue : Colors.Gray;
 
-        ctx.DrawRect(cx - size, cy - 1, size * 2, 2, Colors.Blue, 2);
-        ctx.DrawRect(cx - 1, cy - size, 2, size * 2, Colors.Blue, 2);
+        DrawCross(ctx, cx, cy, originColor, 6);
+
+        if (_selectedElement != null)
+        {
+            double elementX = cx + _selectedElement.Transform.X;
+            double elementY = cy - _selectedElement.Transform.Y;
+            var elementColor = _isSnappingToCenter || centered ? Colors.Blue : Colors.White;
+            DrawCross(ctx, elementX, elementY, elementColor, 9);
+        }
+    }
+
+    private static void DrawCross(DrawingContextWrapper ctx, double x, double y, Color color, double size)
+    {
+        ctx.DrawRect(x - size, y - 1, size * 2, 2, color, 1);
+        ctx.DrawRect(x - 1, y - size, 2, size * 2, color, 1);
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
@@ -616,7 +629,7 @@ public partial class SkinEditorView : SpriteEditor
         if (_draggingGizmo && _selectedElement != null)
         {
             double cx = GetCenterX() + _gestureStartX;
-            double cy = GetCenterY() + _gestureStartY;
+            double cy = GetCenterY() - _gestureStartY;
             double rotationRadians = (_gestureStartRotation - 90) * Math.PI / 180.0;
 
             if (_gizmoMode == GizmoMode.Rotate)
@@ -661,7 +674,16 @@ public partial class SkinEditorView : SpriteEditor
             double limitY = (_stageHeight / 2) + 500;
 
             double newX = Math.Clamp(_moveStartX + dx, -limitX, limitX);
-            double newY = Math.Clamp(_moveStartY + dy, -limitY, limitY);
+            double newY = Math.Clamp(_moveStartY - dy, -limitY, limitY);
+            _isSnappingToCenter =
+                Math.Abs(newX) <= 10 / _zoom &&
+                Math.Abs(newY) <= 10 / _zoom;
+            if (_isSnappingToCenter)
+            {
+                newX = 0;
+                newY = 0;
+            }
+
             _selectedElement.Transform.X = newX;
             _selectedElement.Transform.Y = newY;
             LoadPropertiesFromElement();
@@ -716,7 +738,9 @@ public partial class SkinEditorView : SpriteEditor
         _draggingGizmo = false;
         _movingElement = false;
         _gizmoMode = GizmoMode.None;
+        _isSnappingToCenter = false;
         e.Pointer.Capture(null);
+        Redraw();
     }
 
     private static void SetTransform(SkinElement element, double x, double y, double rotation, double scaleX, double scaleY)
@@ -804,10 +828,35 @@ public partial class SkinEditorView : SpriteEditor
 
     private void UpdateViewportZoom()
     {
-        ViewportBorder.Width = _stageWidth * _zoom;
-        ViewportBorder.Height = _stageHeight * _zoom;
+        double viewportWidth = ViewportScrollViewer.Bounds.Width;
+        double viewportHeight = ViewportScrollViewer.Bounds.Height;
+        double surfaceWidth = Math.Max(_stageWidth, viewportWidth > 0 ? viewportWidth / _zoom : _stageWidth);
+        double surfaceHeight = Math.Max(_stageHeight, viewportHeight > 0 ? viewportHeight / _zoom : _stageHeight);
+
+        Viewport.Width = surfaceWidth;
+        Viewport.Height = surfaceHeight;
+        ViewportBorder.Width = surfaceWidth * _zoom;
+        ViewportBorder.Height = surfaceHeight * _zoom;
         Viewport.RenderTransform = new ScaleTransform(_zoom, _zoom);
         Viewport.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative);
+
+        if (viewportWidth > 0 && viewportHeight > 0)
+        {
+            ViewportScrollViewer.Offset = new Vector(
+                Math.Max(0, (ViewportBorder.Width - viewportWidth) / 2),
+                Math.Max(0, (ViewportBorder.Height - viewportHeight) / 2));
+        }
+    }
+
+    public void SetStageSize(double width, double height)
+    {
+        if (width <= 0 || height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(width), "Stage dimensions must be positive.");
+
+        _stageWidth = width;
+        _stageHeight = height;
+        UpdateViewportZoom();
+        Redraw();
     }
 
     // ---------------------------------------------------------
@@ -824,7 +873,7 @@ public partial class SkinEditorView : SpriteEditor
 
             var (w, h) = GetElementDisplaySize(elem);
             var cx = GetCenterX() + (elem.Transform.X);
-            var cy = GetCenterY() + (elem.Transform.Y);
+            var cy = GetCenterY() - elem.Transform.Y;
             var local = RotatePoint(
                 new Point(mouse.X - cx, mouse.Y - cy),
                 new Point(0, 0),
@@ -1029,8 +1078,8 @@ public partial class SkinEditorView : SpriteEditor
 
         bool isVideo = IsVideoAsset(fullPath);
 
-        double worldX = dropPos.X - _stageWidth / 2.0;
-        double worldY = dropPos.Y - _stageHeight / 2.0;
+        double worldX = dropPos.X - GetCenterX();
+        double worldY = GetCenterY() - dropPos.Y;
 
         SkinElement newElem = isVideo
             ? new SkinVideoElement { AssetPath = relative, Loop = true, AutoPlay = true }

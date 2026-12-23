@@ -23,6 +23,12 @@
 			<Button Classes="white" x:Name="SaveButton" Content="Save" Width="80"/>
 			<Button Classes="white" x:Name="ClearButton" Content="Clear" Width="80"/>
 			<Button Classes="white" x:Name="RedoButton" Content="Redo" Width="80"/>
+			<Button Classes="white" x:Name="SetOriginButton" Content="Set Origin" Width="100"/>
+			<TextBlock Text="Image size" VerticalAlignment="Center"/>
+			<NumericUpDown x:Name="ImageWidthBox" Minimum="1" Maximum="8192" Value="800" Width="80"/>
+			<TextBlock Text="x" VerticalAlignment="Center"/>
+			<NumericUpDown x:Name="ImageHeightBox" Minimum="1" Maximum="8192" Value="600" Width="80"/>
+			<Button Classes="white" x:Name="ResizeImageButton" Content="Resize" Width="80"/>
 		</StackPanel>
 
 		<!-- 3-COLUMN AREA -->
@@ -59,10 +65,30 @@
 								  HorizontalScrollBarVisibility="Auto"
 								  VerticalScrollBarVisibility="Auto">
 						<LayoutTransformControl x:Name="ZoomContainer">
-							<Image x:Name="CanvasImage"
-								   Stretch="None"
-								   HorizontalAlignment="Left"
-								   VerticalAlignment="Top"/>
+							<Grid>
+								<Image x:Name="CanvasImage"
+									   Stretch="None"
+									   HorizontalAlignment="Left"
+									   VerticalAlignment="Top"/>
+								<Canvas x:Name="OriginOverlay"
+										Width="{Binding #CanvasImage.Bounds.Width}"
+										Height="{Binding #CanvasImage.Bounds.Height}"
+										Background="Transparent"
+										IsVisible="False"
+										HorizontalAlignment="Left"
+										VerticalAlignment="Top"
+										PointerMoved="OnOriginPointerMoved"
+										PointerPressed="OnOriginPointerPressed">
+									<Border x:Name="OriginHorizontal"
+											Height="1"
+											Background="#FF4DA6FF"
+											IsHitTestVisible="False"/>
+									<Border x:Name="OriginVertical"
+											Width="1"
+											Background="#FF4DA6FF"
+											IsHitTestVisible="False"/>
+								</Canvas>
+							</Grid>
 						</LayoutTransformControl>
 					</ScrollViewer>
 

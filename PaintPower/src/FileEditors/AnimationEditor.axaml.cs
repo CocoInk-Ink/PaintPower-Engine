@@ -54,6 +54,7 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
             _canvasWidth = Math.Clamp(value, 50, 1920);
             Raise(nameof(CanvasWidth));
             AnimationCanvas.Width = _canvasWidth;
+            InvalidateFrameThumbnails();
         }
     }
 
@@ -66,10 +67,20 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
             _canvasHeight = Math.Clamp(value, 50, 1080);
             Raise(nameof(CanvasHeight));
             AnimationCanvas.Height = _canvasHeight;
+            InvalidateFrameThumbnails();
         }
     }
 
     private readonly TempWorkspace _workspace;
+
+    private void InvalidateFrameThumbnails()
+    {
+        foreach (var frame in Frames)
+            frame.InvalidateThumbnail();
+
+        if (_timeline is not null && Frames.Count > 0)
+            RenderFrame(SelectedFrame);
+    }
 
     // Simple placeholder model: later replace with real WXA data
     public ObservableCollection<FrameTool> Frames { get; } = new();
@@ -256,9 +267,13 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         }
     }
 
-    // Undo redo
-    public Stack<VectorStroke> UndoStack = new();
-    public Stack<VectorStroke> RedoStack = new();
+    private record HistoryAction(Action Undo, Action Redo);
+
+    private readonly Stack<HistoryAction> _undoActions = new();
+    private readonly Stack<HistoryAction> _redoActions = new();
+    private LayerTool? _eraserLayer;
+    private VectorStroke[]? _eraserSnapshot;
+    private bool _placingOrigin;
 
     // Override
     public void PipeAndLoadImages()
@@ -386,6 +401,8 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
                 anim = JsonSerializer.Deserialize<SavedAnimation>(json)!;
             }
 
+            CanvasWidth = anim.CanvasWidth;
+            CanvasHeight = anim.CanvasHeight;
             Frames.Clear();
 
             // 2. Load frames
@@ -415,6 +432,20 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
                             stroke.Points.Add(new Point(p.X, p.Y));
 
                         layer.Strokes.Add(stroke);
+                    }
+
+                    foreach (var savedShape in savedLayer.Shapes)
+                    {
+                        if (savedShape.Type == "Circle")
+                        {
+                            layer.Shapes.Add(new CircleShape
+                            {
+                                Center = new Point(savedShape.X, savedShape.Y),
+                                Radius = savedShape.Radius,
+                                Color = Color.Parse(savedShape.Color),
+                                Opacity = savedShape.Opacity
+                            });
+                        }
                     }
 
                     frame.Layers.Layers.Add(layer);
@@ -498,7 +529,11 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
 
     private SavedAnimation BuildSaveData()
     {
-        var anim = new SavedAnimation();
+        var anim = new SavedAnimation
+        {
+            CanvasWidth = CanvasWidth,
+            CanvasHeight = CanvasHeight
+        };
 
         foreach (var frame in Frames)
         {
@@ -534,10 +569,17 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
                     savedLayer.Strokes.Add(savedStroke);
                 }
 
-                // Shapes (only circles for now)
-                foreach (var shape in layer.DrawActions)
+                foreach (var shape in layer.Shapes)
                 {
-                    // You will expand this later
+                    savedLayer.Shapes.Add(new SavedShape
+                    {
+                        Type = "Circle",
+                        X = shape.Center.X,
+                        Y = shape.Center.Y,
+                        Radius = shape.Radius,
+                        Color = shape.Color.ToString(),
+                        Opacity = shape.Opacity
+                    });
                 }
 
                 savedFrame.Layers.Add(savedLayer);
@@ -561,18 +603,114 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
 
     public override void Undo()
     {
-        if (UndoStack.Count > 0) RedoStack.Push(UndoStack.Pop());
-        base.Undo();
+        if (_undoActions.Count == 0)
+            return;
+
+        var action = _undoActions.Pop();
+        action.Undo();
+        _redoActions.Push(action);
+        MarkDirty();
+        InvalidateFrameThumbnails();
     }
 
     public override void Redo()
     {
-        if (RedoStack.Count > 0) UndoStack.Push(RedoStack.Pop());
-        base.Redo();
+        if (_redoActions.Count == 0)
+            return;
+
+        var action = _redoActions.Pop();
+        action.Redo();
+        _undoActions.Push(action);
+        MarkDirty();
+        InvalidateFrameThumbnails();
+    }
+
+    private void PushHistory(Action undo, Action redo)
+    {
+        _undoActions.Push(new HistoryAction(undo, redo));
+        _redoActions.Clear();
+        MarkDirty();
     }
 
     public void Undo(object? a, RoutedEventArgs? b) => Undo();
     public void Redo(object? a, RoutedEventArgs? b) => Redo();
+
+    private void OnSetOrigin(object? sender, RoutedEventArgs e)
+    {
+        _placingOrigin = !_placingOrigin;
+        OriginOverlay.IsVisible = _placingOrigin;
+        SetOriginButton.Content = Translator.Map(_placingOrigin ? "Cancel" : "Set Origin");
+
+        if (_placingOrigin)
+            UpdateOriginCrosshair(new Point(OriginOverlay.Bounds.Width / 2, OriginOverlay.Bounds.Height / 2));
+    }
+
+    private void OnOriginPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_placingOrigin)
+            UpdateOriginCrosshair(e.GetPosition(OriginOverlay));
+    }
+
+    private void UpdateOriginCrosshair(Point point)
+    {
+        OriginHorizontal.Width = OriginOverlay.Bounds.Width;
+        OriginVertical.Height = OriginOverlay.Bounds.Height;
+        Canvas.SetLeft(OriginHorizontal, 0);
+        Canvas.SetTop(OriginHorizontal, point.Y);
+        Canvas.SetLeft(OriginVertical, point.X);
+        Canvas.SetTop(OriginVertical, 0);
+    }
+
+    private void OnOriginPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!_placingOrigin || !e.GetCurrentPoint(OriginOverlay).Properties.IsLeftButtonPressed)
+            return;
+
+        Point origin = GetLogicalCanvasPoint(e, clampToCanvas: false);
+        if (Math.Abs(origin.X) > CanvasWidth / 2 || Math.Abs(origin.Y) > CanvasHeight / 2)
+            return;
+
+        if (origin.X != 0 || origin.Y != 0)
+        {
+            double shiftX = -origin.X;
+            double shiftY = -origin.Y;
+            ShiftAnimationArtwork(shiftX, shiftY);
+            PushHistory(
+                undo: () => ShiftAnimationArtwork(-shiftX, -shiftY),
+                redo: () => ShiftAnimationArtwork(shiftX, shiftY));
+            InvalidateFrameThumbnails();
+        }
+
+        _placingOrigin = false;
+        OriginOverlay.IsVisible = false;
+        SetOriginButton.Content = Translator.Map("Set Origin");
+        e.Handled = true;
+    }
+
+    private void ShiftAnimationArtwork(double deltaX, double deltaY)
+    {
+        foreach (var frame in Frames)
+        {
+            foreach (var layer in frame.Layers.Layers)
+            {
+                foreach (var stroke in layer.Strokes)
+                {
+                    for (int i = 0; i < stroke.Points.Count; i++)
+                    {
+                        var point = stroke.Points[i];
+                        stroke.Points[i] = new Point(point.X + deltaX, point.Y + deltaY);
+                    }
+                }
+
+                foreach (var shape in layer.Shapes)
+                    shape.Center = new Point(shape.Center.X + deltaX, shape.Center.Y + deltaY);
+            }
+
+            frame.InvalidateThumbnail();
+        }
+
+        RenderFrame(SelectedFrame);
+    }
 
     public void OnFitCanvas(object? sender, RoutedEventArgs e)
     {
@@ -646,62 +784,8 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         foreach (var layer in frame.Layers.Layers)
         {
             if (layer.Visible)
-                layer.Render(AnimationCanvas, opacity);
+                layer.Render(AnimationCanvas, opacity, CanvasWidth, CanvasHeight);
         }
-    }
-
-    private void DrawCircle(Canvas canvas, double x, double y)
-    {
-        var ellipse = new Ellipse
-        {
-            Width = 40,
-            Height = 40,
-            Fill = Brushes.Red
-        };
-
-        Canvas.SetLeft(ellipse, x);
-        Canvas.SetTop(ellipse, y);
-
-        canvas.Children.Add(ellipse);
-    }
-
-    private void DrawBrushDot(Canvas canvas, double x, double y)
-    {
-        Shape dot;
-
-        if (_brushSize > DrawBrushSize.Medium && _brushSize < (DrawBrushSize.Huge + 1))
-        {
-
-            dot = new Ellipse
-            {
-                Width = (int)_brushSize,
-                Height = (int)_brushSize,
-                Fill = Brushes.Black
-            };
-        }
-        else if (_brushSize > (DrawBrushSize.VerySmall - 1) && _brushSize < DrawBrushSize.Normal)
-        {
-            dot = new Rectangle
-            {
-                Width = (int)_brushSize,
-                Height = (int)_brushSize,
-                Fill = Brushes.Black
-            };
-        }
-        else
-        {
-            dot = new Ellipse
-            {
-                Width = (int)DrawBrushSize.Normal,
-                Height = (int)DrawBrushSize.Normal,
-                Fill = Brushes.Black
-            };
-        }
-
-        Canvas.SetLeft(dot, x - 3);
-        Canvas.SetTop(dot, y - 3);
-
-        canvas.Children.Add(dot);
     }
 
     private Bitmap RenderThumbnail(FrameTool frame)
@@ -721,7 +805,7 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         foreach (var layer in frame.Layers.Layers)
         {
             if (layer.Visible)
-                layer.Render(canvas, 1.0);
+                layer.Render(canvas, 1.0, CanvasWidth, CanvasHeight);
         }
 
         var canvasSize = new Size(CanvasWidth, CanvasHeight);
@@ -756,7 +840,7 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
             frame.UpdateThumbnail(RenderThumbnail(frame), CanvasWidth, CanvasHeight);
     }
 
-    private Point GetLogicalCanvasPoint(PointerEventArgs e)
+    private Point GetLogicalCanvasPoint(PointerEventArgs e, bool clampToCanvas = true)
     {
         var rawPoint = e.GetPosition(CanvasArea);
 
@@ -771,11 +855,14 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         double px = rawPoint.X - canvasLeft;
         double py = rawPoint.Y - canvasTop;
 
-        double logicalX = px / scaleX;
-        double logicalY = py / scaleY;
+        double logicalX = px / scaleX - CanvasWidth / 2;
+        double logicalY = CanvasHeight / 2 - py / scaleY;
 
-        logicalX = Math.Clamp(logicalX, 0, CanvasWidth);
-        logicalY = Math.Clamp(logicalY, 0, CanvasHeight);
+        if (clampToCanvas)
+        {
+            logicalX = Math.Clamp(logicalX, -CanvasWidth / 2, CanvasWidth / 2);
+            logicalY = Math.Clamp(logicalY, -CanvasHeight / 2, CanvasHeight / 2);
+        }
 
         return new Point(logicalX, logicalY);
     }
@@ -889,9 +976,14 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         {
             if (_currentStroke != null)
             {
-                RedoStack = new();
-                UndoStack.Push(_currentStroke);
-
+                var completedStroke = _currentStroke;
+                var layer = SelectedLayer;
+                if (layer != null)
+                {
+                    PushHistory(
+                        undo: () => layer.Strokes.Remove(completedStroke),
+                        redo: () => layer.Strokes.Add(completedStroke));
+                }
                 _currentStroke = null;
             }
         }
@@ -920,27 +1012,9 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         // Stop playback on draw.
         if (_playback.isPlaying) _playback.Stop();
 
-        // Convert pointer position to unscaled/untranslated canvas space
-        var rawPoint = e.GetPosition(CanvasArea); // IMPORTANT: Border, not Canvas
-
-        // Canvas position inside the Border
-        double canvasLeft = CanvasArea.Bounds.Width / 2 - (CanvasWidth * (_scale?.ScaleX ?? 1)) / 2 + (_translate?.X ?? 0);
-        double canvasTop = CanvasArea.Bounds.Height / 2 - (CanvasHeight * (_scale?.ScaleY ?? 1)) / 2 + (_translate?.Y ?? 0);
-
-        // Convert to canvas space BEFORE reversing zoom
-        double px = rawPoint.X - canvasLeft;
-        double py = rawPoint.Y - canvasTop;
-
-        // Reverse zoom
-        double scaleX = _scale?.ScaleX ?? 1;
-        double scaleY = _scale?.ScaleY ?? 1;
-
-        double logicalX = px / scaleX;
-        double logicalY = py / scaleY;
-
-        // Clamp to logical canvas size
-        logicalX = Math.Clamp(logicalX, 0, CanvasWidth);
-        logicalY = Math.Clamp(logicalY, 0, CanvasHeight);
+        Point logicalPoint = GetLogicalCanvasPoint(e);
+        double logicalX = logicalPoint.X;
+        double logicalY = logicalPoint.Y;
 
 
         int frameIndex = SelectedFrame;
@@ -952,8 +1026,17 @@ public partial class AnimationEditor : FileEditor, INotifyPropertyChanged, Toolb
         switch (_drawMode)
         {
             case DrawMode.Circle:
-                // Draw
-                layer.DrawActions.Add(c => DrawCircle(c, logicalX, logicalY));
+                var circle = new CircleShape
+                {
+                    Center = new Point(logicalX, logicalY),
+                    Radius = 10,
+                    Color = BrushColor,
+                    Opacity = BrushOpacity
+                };
+                layer.Shapes.Add(circle);
+                PushHistory(
+                    undo: () => layer.Shapes.Remove(circle),
+                    redo: () => layer.Shapes.Add(circle));
                 break;
 
             case DrawMode.Brush:

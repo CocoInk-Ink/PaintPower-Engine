@@ -22,9 +22,9 @@
             <TextBlock Text="Stage Size" />
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="Width" />
-                <NumericUpDown Text="{Binding StageWidth, Mode=TwoWay}" />
+                <NumericUpDown Minimum="100" Maximum="1000" Value="{Binding StageWidth, Mode=TwoWay}" />
                 <TextBlock Text="Height" />
-                <NumericUpDown Text="{Binding StageHeight, Mode=TwoWay}" />
+                <NumericUpDown Minimum="100" Maximum="1000" Value="{Binding StageHeight, Mode=TwoWay}" />
                 <Button Content="Reset" Click="ResetStageSize" />
             </StackPanel>
             <Separator />

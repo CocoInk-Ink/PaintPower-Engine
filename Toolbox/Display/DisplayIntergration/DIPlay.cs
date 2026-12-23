@@ -53,6 +53,23 @@ public class DIPlay
 		StageSize = new Point(stageWidth, stageHeight);
 	}
 
+	public void SetStageSize(int width, int height)
+	{
+		if (width <= 0 || height <= 0)
+			throw new ArgumentOutOfRangeException(nameof(width), "Stage dimensions must be positive.");
+
+		StageSize = new Point(width, height);
+		gfxPane = new GfxPane(width, height);
+
+		foreach (var item in items)
+		{
+			item.StageWidth = width;
+			item.StageHeight = height;
+			if (item is Sprite sprite)
+				sprite.SnapshotDirty = true;
+		}
+	}
+
 	public void Tick(Action<Bitmap> onFrame)
 	{
 		batch.Clear();
@@ -66,7 +83,7 @@ public class DIPlay
 				continue;
 
 			double ix = item.x + StageSize.X / 2;
-			double iy = item.y + StageSize.Y / 2;
+			double iy = StageSize.Y / 2.0 - item.y;
 
 
 			// Snapshot-based sprites
@@ -76,7 +93,11 @@ public class DIPlay
 					sprite.SnapshotDirty = true;
 
 				if (sprite.SnapshotDirty)
+				{
+					sprite.StageWidth = StageSize.X;
+					sprite.StageHeight = StageSize.Y;
 					sprite.RenderSnapshot();
+				}
 
 				var g = sprite.SnapshotGraphic;
 				if (g == null)
@@ -155,7 +176,7 @@ public class DIPlay
 					Log.QuickLog(p.X, p.Y);
 					pane.Renderer.DrawPixel(
 						p.X + StageSize.X / 2,
-						p.Y + StageSize.Y / 2,
+						StageSize.Y / 2 - p.Y,
 						p.Color);
 				}
 			}

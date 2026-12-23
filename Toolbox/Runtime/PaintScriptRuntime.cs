@@ -65,7 +65,11 @@ public class PaintProjectRuntime
 
 	public IReadOnlyDictionary<string, Sprite> Sprites => sprites;
 
-	public PaintProjectRuntime(BuildSession selectedBuild, string runtimeVersion = "0.1")
+	public PaintProjectRuntime(
+		BuildSession selectedBuild,
+		string runtimeVersion = "0.1",
+		int stageWidth = 640,
+		int stageHeight = 450)
 	{
 		engine = new Engine();
 
@@ -100,7 +104,7 @@ public class PaintProjectRuntime
 			}
 		}
 
-		LoadSprites(selectedBuild.BuildPath);
+		LoadSprites(selectedBuild.BuildPath, stageWidth, stageHeight);
 
 		// Load runtime.js
 		var runtimeJs = File.ReadAllText(SelectedVersionPath);
@@ -127,7 +131,7 @@ public class PaintProjectRuntime
 
 	public RuntimeState Tick(List<string> keysDown)
 	{
-		InvokeRuntime("SetKeysDown", keysDown);
+		// InvokeRuntime("SetKeysDown", keysDown);
 		// InvokeRuntime("SetPositions"); // Update backend after frontend updates
 		InvokeRuntime("Tick");
 
@@ -139,7 +143,7 @@ public class PaintProjectRuntime
 		return json;
 	}
 
-	private void LoadSprites(string buildPath)
+	private void LoadSprites(string buildPath, int stageWidth, int stageHeight)
 	{
 		string manifestPath = Path.Combine(buildPath, "sprites.json");
 		if (!File.Exists(manifestPath))
@@ -165,7 +169,12 @@ public class PaintProjectRuntime
 					$"Sprite folder '{spriteFolder}' from manifest '{manifestPath}' was not found.");
 
 			string spriteKey = string.IsNullOrWhiteSpace(instanceName) ? name : instanceName;
-			if (!sprites.TryAdd(spriteKey, Sprite.LoadFromBuildFolder(spriteFolder, name, instanceName)))
+			if (!sprites.TryAdd(spriteKey, Sprite.LoadFromBuildFolder(
+				spriteFolder,
+				name,
+				instanceName,
+				stageWidth,
+				stageHeight)))
 				throw new InvalidDataException($"Build contains multiple sprites with instance name '{spriteKey}'.");
 		}
 	}

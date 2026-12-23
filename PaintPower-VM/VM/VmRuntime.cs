@@ -32,7 +32,10 @@ public class VmRuntime
 	
 	public void NewRuntime()
 	{
-		runtime = new PaintProjectRuntime(Session.CurrentBuildSession);
+		runtime = new PaintProjectRuntime(
+			Session.CurrentBuildSession,
+			stageWidth: stage.StageWidth,
+			stageHeight: stage.StageHeight);
 
 		stage.SetRuntimeSprites(runtime.Sprites);
 		// Start the project.

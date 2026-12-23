@@ -40,7 +40,7 @@ public partial class Stage : TranslatableControl
         StageBorder.Width = width;
         StageBorder.Height = height;
 
-        if (Diplay != null) Diplay.StageSize = new Point(width, height);
+        if (Diplay != null) Diplay.SetStageSize(width, height);
     }
 
     public void SetBitmap(Bitmap bmp)

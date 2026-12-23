@@ -21,6 +21,7 @@ public partial class ProjectSettingsView : UserControl, INotifyPropertyChanged
         ?? throw new InvalidOperationException("Project settings are not initialized.");
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    public event Action<int, int>? StageSizeChanged;
 
     public string ProjectName { get => Metadata.name; set { Metadata.name = value; OnPropertyChanged(); } }
     public string ProjectVersion { get => Metadata.ProjectVersion; set { Metadata.ProjectVersion = value; OnPropertyChanged(); } }
@@ -28,8 +29,27 @@ public partial class ProjectSettingsView : UserControl, INotifyPropertyChanged
     public string Description { get => Metadata.Description; set { Metadata.Description = value; OnPropertyChanged(); } }
     private string _paintPowerVersion { get => Metadata.PaintPowerVersion; set => Metadata.PaintPowerVersion = value; }
     public string PaintScriptVersion { get => Metadata.PaintScriptVersion; set { Metadata.PaintScriptVersion = value; OnPropertyChanged(); } }
-    public int StageWidth { get => (int)(Metadata.StageWidth ?? 640); set { Metadata.StageWidth = (value < 1001 && value > 99) ? value : 640; OnPropertyChanged(); } }
-    public int StageHeight { get => (int)(Metadata.StageHeight ?? 450); set { Metadata.StageHeight = (value < 1001 && value > 99) ? value : 450; OnPropertyChanged(); } }
+    public int StageWidth
+    {
+        get => (int)(Metadata.StageWidth ?? 640);
+        set
+        {
+            Metadata.StageWidth = Math.Clamp(value, 100, 1000);
+            OnPropertyChanged();
+            StageSizeChanged?.Invoke(StageWidth, StageHeight);
+        }
+    }
+
+    public int StageHeight
+    {
+        get => (int)(Metadata.StageHeight ?? 450);
+        set
+        {
+            Metadata.StageHeight = Math.Clamp(value, 100, 1000);
+            OnPropertyChanged();
+            StageSizeChanged?.Invoke(StageWidth, StageHeight);
+        }
+    }
 
     public ProjectSettingsView()
     {
@@ -47,6 +67,7 @@ public partial class ProjectSettingsView : UserControl, INotifyPropertyChanged
         OnPropertyChanged(nameof(PaintScriptVersion));
         OnPropertyChanged(nameof(StageWidth));
         OnPropertyChanged(nameof(StageHeight));
+        StageSizeChanged?.Invoke(StageWidth, StageHeight);
     }
 
     private void ResetStageSize(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

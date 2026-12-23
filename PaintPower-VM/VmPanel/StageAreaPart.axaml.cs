@@ -117,6 +117,16 @@ public partial class StageAreaPart : TranslatableControl
 		};
 	}
 
+	public int StageWidth => (int)StageControl.Width;
+	public int StageHeight => (int)StageControl.Height;
+
+	public void SetStageSize(int width, int height)
+	{
+		StageControl.SetSize(width, height);
+		if (StageControl.Diplay.items.Count > 0)
+			StageControl.Diplay.Tick(StageControl.SetBitmap);
+	}
+
 	private void NewRuntime()
 	{
 		if (VmRuntime.current?.IsRuntimeOld != true)

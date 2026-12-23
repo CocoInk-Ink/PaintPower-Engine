@@ -37,8 +37,8 @@ public partial class SpriteEditorView : SpriteEditor
     private readonly PaintSprite _sprite;
     private readonly TempWorkspace _workspace;
     private readonly FileEditorManager _editorManager;
-    private readonly double _stageWidth;
-    private readonly double _stageHeight;
+    private double _stageWidth;
+    private double _stageHeight;
     private FileEditor? Editor;
     private string? path = null;
     private int _activeMainTabIndex;
@@ -49,6 +49,15 @@ public partial class SpriteEditorView : SpriteEditor
 
     public event Action? SkinChanged;
     public event Action<PaintSprite>? ThumbnailUpdated;
+
+    public void SetStageSize(double width, double height)
+    {
+        _stageWidth = width;
+        _stageHeight = height;
+
+        if (SkinEditorHost.Content is SkinEditorView skinEditor)
+            skinEditor.SetStageSize(width, height);
+    }
 
     public SpriteEditorView(
         PaintSprite sprite,

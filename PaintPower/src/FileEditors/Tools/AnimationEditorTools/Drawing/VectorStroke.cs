@@ -20,7 +20,7 @@ public class VectorStroke
     public double Thickness { get; set; } = 2;
     public IBrush Brush { get; set; } = Brushes.Black;
 
-    public void Render(Canvas canvas, double opacity)
+    public void Render(Canvas canvas, double opacity, double canvasWidth, double canvasHeight)
     {
         var geometry = new StreamGeometry();
 
@@ -28,10 +28,10 @@ public class VectorStroke
         {
             if (Points.Count > 0)
             {
-                ctx.BeginFigure(Points[0], false);
+                ctx.BeginFigure(ToCanvasPoint(Points[0], canvasWidth, canvasHeight), false);
 
                 for (int i = 1; i < Points.Count; i++)
-                    ctx.LineTo(Points[i]);
+                    ctx.LineTo(ToCanvasPoint(Points[i], canvasWidth, canvasHeight));
             }
         }
 
@@ -58,6 +58,9 @@ public class VectorStroke
 
         canvas.Children.Add(path);
     }
+
+    private static Point ToCanvasPoint(Point point, double width, double height) =>
+        new(width / 2 + point.X, height / 2 - point.Y);
 
     public bool EraseAlong(Point start, Point end, double radius, out List<VectorStroke> remaining)
     {

@@ -37,6 +37,7 @@ public partial class ProjectEditor : Editor
 
 		Window = MainWindow.window;
 		Logic = new ProjectEditorLogic(this);
+		ProjectSettings.StageSizeChanged += OnProjectStageSizeChanged;
 
 		Translator.LanguageChanged += () => RefreshTranslations();
 
@@ -61,6 +62,12 @@ public partial class ProjectEditor : Editor
 	}
 
 	public void DirtyProject() => Logic.DirtyProject();
+
+	private void OnProjectStageSizeChanged(int width, int height)
+	{
+		GetStageAreaPart()?.SetStageSize(width, height);
+		_spriteEditor?.SetStageSize(width, height);
+	}
 
 	public StageAreaPart? GetStageAreaPart()
 	{

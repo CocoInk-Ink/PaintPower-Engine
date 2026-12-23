@@ -12,6 +12,8 @@ namespace PaintPower.FileEditors.Tools.AnimationEditorTools.Saving;
 
 public class SavedAnimation
 {
+    public double CanvasWidth { get; set; } = 300;
+    public double CanvasHeight { get; set; } = 300;
     public List<SavedFrame> Frames { get; set; } = new();
 }
 
@@ -51,4 +53,5 @@ public class SavedShape
     public double Y { get; set; }
     public double Radius { get; set; }
     public string Color { get; set; } = "#FF0000";
+    public double Opacity { get; set; } = 1;
 }

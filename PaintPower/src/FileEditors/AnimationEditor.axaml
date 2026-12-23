@@ -32,6 +32,7 @@
 
             <Button Content="Add Layer" Click="OnAddLayer" Margin="16,0,0,0"/>
             <Button Content="Remove Layer" Click="OnRemoveLayer"/>
+            <Button x:Name="SetOriginButton" Content="Set Origin" Click="OnSetOrigin"/>
             <Button Content="Undo" Click="Undo" />
             <Button Content="Redo" Click="Redo" />
         </StackPanel>
@@ -45,25 +46,43 @@
                 BorderBrush="#404040"
                 BorderThickness="1"
                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <Canvas x:Name="AnimationCanvas"
-                    Background="#ECECEC"
-                    PointerPressed="OnCanvasPointerPressed"
-                    PointerMoved="OnCanvasPointerMoved"
-                    PointerReleased="OnCanvasPointerReleased"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Width="{Binding CanvasWidth}"
-                    Height="{Binding CanvasHeight}"
-                    x:CompileBindings="False"
-                    MinWidth="50"
-                    MinHeight="50">
-                <Canvas.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform ScaleX="1" ScaleY="1"/>
-                        <TranslateTransform X="0" Y="0"/>
-                    </TransformGroup>
-                </Canvas.RenderTransform>
-            </Canvas>
+            <Grid>
+                <Canvas x:Name="AnimationCanvas"
+                        Background="#ECECEC"
+                        PointerPressed="OnCanvasPointerPressed"
+                        PointerMoved="OnCanvasPointerMoved"
+                        PointerReleased="OnCanvasPointerReleased"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Width="{Binding CanvasWidth}"
+                        Height="{Binding CanvasHeight}"
+                        x:CompileBindings="False"
+                        MinWidth="50"
+                        MinHeight="50">
+                    <Canvas.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            <TranslateTransform X="0" Y="0"/>
+                        </TransformGroup>
+                    </Canvas.RenderTransform>
+                </Canvas>
+                <Canvas x:Name="OriginOverlay"
+                        Background="Transparent"
+                        IsVisible="False"
+                        PointerMoved="OnOriginPointerMoved"
+                        PointerPressed="OnOriginPointerPressed"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch">
+                    <Border x:Name="OriginHorizontal"
+                            Height="1"
+                            Background="#4DA3FF"
+                            IsHitTestVisible="False"/>
+                    <Border x:Name="OriginVertical"
+                            Width="1"
+                            Background="#4DA3FF"
+                            IsHitTestVisible="False"/>
+                </Canvas>
+            </Grid>
         </Border>
 
         <!-- Vertical splitter -->

@@ -14,6 +14,7 @@ using Toolbox.Graphics;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Linq;
+using Toolbox.Logging;
 
 namespace Toolbox.Display.Sprites
 {
@@ -104,12 +105,19 @@ namespace Toolbox.Display.Sprites
                 video.Player?.Dispose();
         }
 
-        public static Sprite LoadFromBuildFolder(string spriteFolder, string name, string instanceName)
+        public static Sprite LoadFromBuildFolder(
+            string spriteFolder,
+            string name,
+            string instanceName,
+            int stageWidth = 640,
+            int stageHeight = 450)
         {
             var sprite = new Sprite(0, 0)
             {
                 Name = name,
-                InstanceName = instanceName
+                InstanceName = instanceName,
+                StageWidth = stageWidth,
+                StageHeight = stageHeight
             };
 
             string skinsPath = Path.Combine(spriteFolder, "Skins.xml");
@@ -204,7 +212,7 @@ namespace Toolbox.Display.Sprites
             foreach (var elem in skin.Elements.OrderBy(e => e.ZIndex))
             {
                 double finalX = elem.x + w / 2;
-                double finalY = elem.y + h / 2;
+                double finalY = h / 2.0 - elem.y;
 
                 if (elem is RuntimeImageElement img)
                 {
@@ -245,6 +253,7 @@ namespace Toolbox.Display.Sprites
         // ---------------------------------------------------------
         public override object? DrawAs()
         {
+            Log.QuickLog($"X: {x}, Y: {y}");
             return SnapshotGraphic;
         }
     }

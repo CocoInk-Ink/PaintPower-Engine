@@ -34,6 +34,7 @@ public partial class PaintEditor : FileEditor
     private WriteableBitmap _bitmap;
 
     private bool _isDrawing;
+    private bool _placingOrigin;
     private Avalonia.Point _lastPoint;
     private Color _currentColor = Colors.Black;
 
@@ -80,6 +81,8 @@ public partial class PaintEditor : FileEditor
         UndoButton.Click += (_, __) => Undo();
         RedoButton.Click += (_, __) => Redo();
         ClearButton.Click += (_, __) => Clear();
+        SetOriginButton.Click += OnSetOrigin;
+        ResizeImageButton.Click += OnResizeImage;
 
         ZoomSlider.PropertyChanged += (_, e) =>
         {
@@ -137,6 +140,8 @@ public partial class PaintEditor : FileEditor
         UndoButton.Content = Translator.Map("Undo");
         RedoButton.Content = Translator.Map("Redo");
         ClearButton.Content = Translator.Map("Clear");
+        SetOriginButton.Content = Translator.Map("Set Origin");
+        ResizeImageButton.Content = Translator.Map("Resize");
         ZoomText.Text = Translator.Map("Zoom");
     }
 
@@ -170,10 +175,7 @@ public partial class PaintEditor : FileEditor
                                           PixelFormat.Bgra8888, AlphaFormat.Premul);
         }
 
-        pixelGrid.PixelWidth = _bitmap.PixelSize.Width;
-        pixelGrid.PixelHeight = _bitmap.PixelSize.Height;
-
-        CanvasImage.Source = _bitmap;
+        UpdateBitmapPresentation();
     }
 
     override public void Save()
@@ -189,6 +191,162 @@ public partial class PaintEditor : FileEditor
     public override void Activate()
     {
         LoadOrCreateImage();
+    }
+
+    private void OnSetOrigin(object? sender, RoutedEventArgs e)
+    {
+        _placingOrigin = !_placingOrigin;
+        OriginOverlay.IsVisible = _placingOrigin;
+        OriginOverlay.IsHitTestVisible = _placingOrigin;
+        SetOriginButton.Content = _placingOrigin
+            ? Translator.Map("Cancel")
+            : Translator.Map("Set Origin");
+        CanvasImage.Cursor = new Cursor(_placingOrigin ? StandardCursorType.Cross : StandardCursorType.Arrow);
+        BrushCursor.IsVisible = !_placingOrigin && _tool == ToolMode.Brush;
+    }
+
+    private void OnOriginPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_placingOrigin)
+            return;
+
+        Point point = e.GetPosition(OriginOverlay);
+        OriginHorizontal.Width = OriginOverlay.Bounds.Width;
+        OriginVertical.Height = OriginOverlay.Bounds.Height;
+        Canvas.SetLeft(OriginHorizontal, 0);
+        Canvas.SetTop(OriginHorizontal, point.Y);
+        Canvas.SetLeft(OriginVertical, point.X);
+        Canvas.SetTop(OriginVertical, 0);
+    }
+
+    private void OnOriginPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!_placingOrigin || !e.GetCurrentPoint(OriginOverlay).Properties.IsLeftButtonPressed)
+            return;
+
+        Point point = e.GetPosition(OriginOverlay);
+        int width = _bitmap.PixelSize.Width;
+        int height = _bitmap.PixelSize.Height;
+        double displayWidth = CanvasImage.Bounds.Width > 0 ? CanvasImage.Bounds.Width : width;
+        double displayHeight = CanvasImage.Bounds.Height > 0 ? CanvasImage.Bounds.Height : height;
+        int originX = Math.Clamp((int)Math.Round(point.X * width / displayWidth), 0, width);
+        int originY = Math.Clamp((int)Math.Round(point.Y * height / displayHeight), 0, height);
+        int newWidth = MakeEvenSize(2 * Math.Max(originX, width - originX));
+        int newHeight = MakeEvenSize(2 * Math.Max(originY, height - originY));
+
+        if (originX != newWidth / 2 || originY != newHeight / 2 || newWidth != width || newHeight != height)
+        {
+            var reframed = CreateTranslatedBitmap(
+                newWidth,
+                newHeight,
+                newWidth / 2 - originX,
+                newHeight / 2 - originY);
+            RecordBitmapChange(reframed);
+        }
+
+        _placingOrigin = false;
+        OriginOverlay.IsVisible = false;
+        OriginOverlay.IsHitTestVisible = false;
+        SetOriginButton.Content = Translator.Map("Set Origin");
+        CanvasImage.Cursor = new Cursor(StandardCursorType.Arrow);
+        e.Handled = true;
+    }
+
+    private static int MakeEvenSize(int value) => (value + 1) & ~1;
+
+    private void OnResizeImage(object? sender, RoutedEventArgs e)
+    {
+        int width = decimal.ToInt32(ImageWidthBox.Value ?? 1);
+        int height = decimal.ToInt32(ImageHeightBox.Value ?? 1);
+        if (width <= 0 || height <= 0 || width > 8192 || height > 8192)
+            return;
+
+        if (width == _bitmap.PixelSize.Width && height == _bitmap.PixelSize.Height)
+            return;
+
+        int sourceX = Math.Max(0, (_bitmap.PixelSize.Width - width) / 2);
+        int sourceY = Math.Max(0, (_bitmap.PixelSize.Height - height) / 2);
+        int destinationX = Math.Max(0, (width - _bitmap.PixelSize.Width) / 2);
+        int destinationY = Math.Max(0, (height - _bitmap.PixelSize.Height) / 2);
+        int copyWidth = Math.Min(width, _bitmap.PixelSize.Width);
+        int copyHeight = Math.Min(height, _bitmap.PixelSize.Height);
+
+        RecordBitmapChange(CreateBitmap(width, height, sourceX, sourceY, destinationX, destinationY, copyWidth, copyHeight));
+    }
+
+    private WriteableBitmap CreateTranslatedBitmap(int width, int height, int offsetX, int offsetY)
+    {
+        return CreateBitmap(
+            width,
+            height,
+            0,
+            0,
+            offsetX,
+            offsetY,
+            _bitmap.PixelSize.Width,
+            _bitmap.PixelSize.Height);
+    }
+
+    private WriteableBitmap CreateBitmap(
+        int width,
+        int height,
+        int sourceX,
+        int sourceY,
+        int destinationX,
+        int destinationY,
+        int copyWidth,
+        int copyHeight)
+    {
+        var result = new WriteableBitmap(
+            new PixelSize(width, height),
+            _bitmap.Dpi,
+            _bitmap.Format,
+            _bitmap.AlphaFormat);
+
+        unsafe
+        {
+            using var source = _bitmap.Lock();
+            using var destination = result.Lock();
+            Unsafe.InitBlock(
+                destination.Address.ToPointer(),
+                0,
+                (uint)(destination.RowBytes * destination.Size.Height));
+
+            for (int row = 0; row < copyHeight; row++)
+            {
+                byte* sourceRow = (byte*)source.Address.ToPointer() + (sourceY + row) * source.RowBytes + sourceX * 4;
+                byte* destinationRow = (byte*)destination.Address.ToPointer() + (destinationY + row) * destination.RowBytes + destinationX * 4;
+                Buffer.MemoryCopy(
+                    sourceRow,
+                    destinationRow,
+                    destination.RowBytes - destinationX * 4,
+                    copyWidth * 4);
+            }
+        }
+
+        return result;
+    }
+
+    private void RecordBitmapChange(WriteableBitmap replacement)
+    {
+        _undoStack.Push(CloneBitmap(_bitmap));
+        _redoStack.Clear();
+        var previous = _bitmap;
+        _bitmap = replacement;
+        UpdateBitmapPresentation();
+        previous.Dispose();
+        MarkDirty();
+    }
+
+    private void UpdateBitmapPresentation()
+    {
+        CanvasImage.Source = _bitmap;
+        pixelGrid.PixelWidth = _bitmap.PixelSize.Width;
+        pixelGrid.PixelHeight = _bitmap.PixelSize.Height;
+        ImageWidthBox.Value = _bitmap.PixelSize.Width;
+        ImageHeightBox.Value = _bitmap.PixelSize.Height;
+        Checkerboard.InvalidateVisual();
+        OriginOverlay.InvalidateMeasure();
     }
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -308,7 +466,13 @@ public partial class PaintEditor : FileEditor
         var zoomSpace = transform?.Transform(pos) ?? pos;
 
         double scale = ZoomSlider.Value;
-        return new Avalonia.Point(zoomSpace.X / scale, zoomSpace.Y / scale);
+        double displayWidth = CanvasImage.Bounds.Width > 0 ? CanvasImage.Bounds.Width : _bitmap.PixelSize.Width;
+        double displayHeight = CanvasImage.Bounds.Height > 0 ? CanvasImage.Bounds.Height : _bitmap.PixelSize.Height;
+        double logicalX = zoomSpace.X / scale * _bitmap.PixelSize.Width / displayWidth;
+        double logicalY = zoomSpace.Y / scale * _bitmap.PixelSize.Height / displayHeight;
+        return new Avalonia.Point(
+            Math.Clamp(logicalX, 0, _bitmap.PixelSize.Width - 1),
+            Math.Clamp(logicalY, 0, _bitmap.PixelSize.Height - 1));
     }
 
     private unsafe void FloodFill(int x, int y, Color newColor)
@@ -386,9 +550,11 @@ public partial class PaintEditor : FileEditor
         MarkDirty();
 
         _redoStack.Push(CloneBitmap(_bitmap));
+        var previous = _bitmap;
         _bitmap = _undoStack.Pop();
 
-        CanvasImage.Source = _bitmap;
+        UpdateBitmapPresentation();
+        previous.Dispose();
         CanvasImage.InvalidateVisual();
     }
 
@@ -400,9 +566,11 @@ public partial class PaintEditor : FileEditor
         MarkDirty();
 
         _undoStack.Push(CloneBitmap(_bitmap));
+        var previous = _bitmap;
         _bitmap = _redoStack.Pop();
 
-        CanvasImage.Source = _bitmap;
+        UpdateBitmapPresentation();
+        previous.Dispose();
         CanvasImage.InvalidateVisual();
     }
 
