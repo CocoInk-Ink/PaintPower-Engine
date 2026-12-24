@@ -267,7 +267,7 @@ public partial class ProjectEditor : Editor
 	public void RefreshTranslations()
 	{
 		if (!Translator.refreshNeeded) return;
-		Window.Title = Translator.Translate("PaintPower");
+		//Window.Title = Translator.Translate("PaintPower");
 		SpriteManager.TranslateGUI();
 		Translator.refreshNeeded = false;
 	}

@@ -319,7 +319,7 @@ public class ProjectEditorLogic
             SaveNeeded = false;
             IsNewProject = false;
 
-            _window.Title = $"PaintPower - {Project.Metadata.name}";
+            //_window.Title = $"PaintPower - {Project.Metadata.name}";
             SetStatus("Project Saved!");
             return true;
         }
@@ -363,7 +363,7 @@ public class ProjectEditorLogic
 
         _view.SetUIMode(EditorUIMode.NoProject);
         SetStatus("No project loaded");
-        _window.Title = "PaintPower";
+        //_window.Title = "PaintPower";
     }
 
     // ------------------------------------------------------------
@@ -409,7 +409,7 @@ public class ProjectEditorLogic
         _view.ProjectSettings.SetProject(Project);
         _view.SpriteManager.Initialize(Project);
 
-        _window.Title = $"PaintPower - Project - {Project.Metadata.name}";
+        //_window.Title = $"PaintPower - Project - {Project.Metadata.name}";
         SetStatus("Ready");
     }
 
@@ -422,7 +422,7 @@ public class ProjectEditorLogic
     {
         if (!Translator.refreshNeeded) return;
 
-        _window.Title = Translator.Translate("PaintPower");
+        //_window.Title = Translator.Translate("PaintPower");
         _view.SpriteManager.TranslateGUI();
 
         Translator.refreshNeeded = false;

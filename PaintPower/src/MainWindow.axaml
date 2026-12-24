@@ -4,7 +4,7 @@
         x:Class="PaintPower.MainWindow"
         Width="1120"
         Height="570"
-        Title="PaintPower"
+        Title="PaintPower Engine"
         Icon="avares://Assets/Resources/PaintPower Logo.ico">
 
     <app:MainGUI x:Name="mainGui" />
