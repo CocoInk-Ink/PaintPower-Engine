@@ -10,7 +10,7 @@
             <Separator />
             <TextBlock Text="General" FontSize="16" />
             <TextBlock Text="Project Name" />
-            <TextBox Text="{Binding ProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Cursor="{DynamicResource TextCursor}" Text="{Binding ProjectName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <TextBlock Text="Project Description" />
             <TextBox Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <TextBlock Text="Project Version" />

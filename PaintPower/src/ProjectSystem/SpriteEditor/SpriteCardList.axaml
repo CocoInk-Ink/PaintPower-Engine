@@ -1,7 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:project="clr-namespace:PaintPower.ProjectSystem"
-			 x:Class="PaintPower.ProjectSystem.SpriteEditor.SpriteCardList">
+			 x:Class="PaintPower.ProjectSystem.SpriteEditor.SpriteCardList"
+			 Cursor="{DynamicResource HandCursor}">
 	<UserControl.Styles>
 		<Style Selector="Border.sprite-card:pointerover">
 			<Setter Property="Background" Value="#BDBDBD"/>
@@ -26,13 +27,14 @@
 							CornerRadius="5"
 							Padding="5"
 							Margin="0,0,10,10"
-							Cursor="Hand"
+							Cursor="{DynamicResource HandCursor}"
 							Focusable="True"
 							PointerPressed="OnSpritePointerPressed"
 							DoubleTapped="OnSpriteDoubleTapped"
 							KeyDown="OnSpriteKeyDown">
-						<StackPanel Spacing="5">
-							<Border Height="50" Background="#646464">
+						<StackPanel Spacing="5"
+							IsHitTestVisible="False">
+							<Border Height="50" Background="#545454">
 								<Image Height="50"
 									   Stretch="Uniform"
 									   AttachedToVisualTree="OnThumbnailAttached"/>

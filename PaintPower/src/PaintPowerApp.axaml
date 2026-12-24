@@ -138,5 +138,25 @@
 			<Setter Property="Background" Value="#e0e0e0"/>
 		</Style>
 
+		<Style Selector="Window">
+			<Setter Property="Cursor"
+					Value="{DynamicResource PointerCursor}"/>
+		</Style>
+		
+		<Style Selector="Button">
+			<Setter Property="Cursor"
+					Value="{DynamicResource HandCursor}"/>
+		</Style>
+		
+		<Style Selector=":is(TextBox)">
+			<Setter Property="Cursor"
+					Value="{DynamicResource TextCursor}"/>
+		</Style>
+		
+		<Style Selector=":is(TextBox) /template/ :is(TextPresenter)">
+			<Setter Property="Cursor"
+					Value="{DynamicResource TextCursor}"/>
+		</Style>
+
 	</Application.Styles>
 </Application>

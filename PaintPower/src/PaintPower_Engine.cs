@@ -8,6 +8,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input;
@@ -84,6 +85,8 @@ public partial class PaintPower_Engine
                 File.Create(langPath);
                 File.WriteAllText(langPath, "en");
             }
+
+            Window.Cursor = CustomCursor.Pointer;
 
             SetupTranslation(File.ReadAllText(langPath));
         };

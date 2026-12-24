@@ -28,12 +28,18 @@ public class PaintPowerApp : Application
 	public override void OnFrameworkInitializationCompleted()
 	{
 		
-
+		base.OnFrameworkInitializationCompleted();
 		if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
+			SetupMousePointer();
 			Setup?.Invoke(desktop);
 		}
+	}
 
-		base.OnFrameworkInitializationCompleted();
+	public void SetupMousePointer()
+	{
+		Resources["PointerCursor"] = CustomCursor.Pointer;
+		Resources["HandCursor"] = CustomCursor.Hand;
+		Resources["TextCursor"] = CustomCursor.Text;
 	}
 }
