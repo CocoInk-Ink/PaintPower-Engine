@@ -46,8 +46,8 @@
 	<Color x:Key="HeaderForegroundColor">#D4D4D4</Color>
 	-->
 
-	<Color x:Key="HeaderBackgroundColor">#C3C3C3</Color>
-	<Color x:Key="HeaderForegroundColor">#333333</Color>
+	<Color x:Key="HeaderBackgroundColor">#3A3A3A</Color>
+	<Color x:Key="HeaderForegroundColor">White</Color>
 
 	<!-- Status bar -->
 	<Color x:Key="StatusBarBackgroundColor">#c4c4c4</Color>
@@ -86,7 +86,7 @@
 	<!-- ========================================================= -->
 
 	<ImageBrush x:Key="MainBackground"
-                Source="avares://Assets/Resources/Images/UI/Background/Background New.png"
+                Source="avares://Assets/Resources/Images/UI/Background/Background.png"
                 Stretch="None"
                 TileMode="Tile"
                 AlignmentX="Left"
