@@ -1,10 +1,24 @@
-<Application xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="PaintPower_VM.App"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+<Application
+    x:Class="PaintPower_VM.App"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedThemeVariant="Default">
+    <!--  "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options.  -->
 
     <Application.Styles>
         <FluentTheme />
+        <ClassicTheme />
+
+        <Style Selector="Button">
+            <Setter Property="Cursor" Value="{DynamicResource HandCursor}" />
+        </Style>
+
+        <Style Selector=":is(TextBox)">
+            <Setter Property="Cursor" Value="{DynamicResource TextCursor}" />
+        </Style>
+
+        <Style Selector=":is(TextBox) /template/ :is(TextPresenter)">
+            <Setter Property="Cursor" Value="{DynamicResource TextCursor}" />
+        </Style>
     </Application.Styles>
 </Application>

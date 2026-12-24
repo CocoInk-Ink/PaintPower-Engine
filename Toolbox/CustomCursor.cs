@@ -4,7 +4,7 @@ using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 
-namespace PaintPower;
+namespace Toolbox;
 
 public static class CustomCursor
 {

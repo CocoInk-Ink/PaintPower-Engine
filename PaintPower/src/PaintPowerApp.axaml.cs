@@ -12,6 +12,7 @@ using Avalonia.Markup.Xaml;
 using PaintPower.Theming;
 using Toolbox.Logging;
 using Toolbox.Sessions;
+using Toolbox;
 
 namespace PaintPower;
 

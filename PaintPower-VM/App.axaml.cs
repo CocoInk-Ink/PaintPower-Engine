@@ -18,7 +18,7 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
-        
+
         _ = new Toolkit();
     }
 
@@ -30,5 +30,12 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    public void SetupMousePointer()
+    {
+        Resources["PointerCursor"] = CustomCursor.Pointer;
+        Resources["HandCursor"] = CustomCursor.Hand;
+        Resources["TextCursor"] = CustomCursor.Text;
     }
 }
